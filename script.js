@@ -456,6 +456,16 @@ function rectOverlap(a, b) {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
 
+// Forgiving hitbox helper for beginner-friendly collisions
+function rectOverlapFair(a, b, pad = 6) {
+  return (
+    a.x + pad < b.x + b.w - pad &&
+    a.x + a.w - pad > b.x + pad &&
+    a.y + pad < b.y + b.h - pad &&
+    a.y + a.h - pad > b.y + pad
+  );
+}
+
 function update() {
   state.time += 0.03;
   if (state.mode !== "playing") return;
@@ -656,9 +666,9 @@ function update() {
       e.dir = -1;
     }
 
-    if (rectOverlap(player, e)) {
+    if (rectOverlapFair(player, e, 5)) {
       // Stomp check
-      if (player.vy > 0 && player.y + player.h - player.vy <= e.y + 12) {
+      if (player.vy > 0 && player.y + player.h - player.vy <= e.y + 14) {
         e.alive = false;
         player.vy = -9.5;
         state.score += 100;
@@ -739,7 +749,7 @@ function update() {
     if (o.moveY) {
       o.y = o.baseY + Math.sin(state.time * o.speed) * o.moveY;
     }
-    if (rectOverlap(player, o)) {
+    if (rectOverlapFair(player, o, 6)) {
       damagePlayer();
     }
   }
