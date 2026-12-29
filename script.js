@@ -277,7 +277,37 @@ function initDecorations() {
           color: mushroomColors[Math.floor(Math.random() * mushroomColors.length)],
           size: 8 + Math.random() * 6
         });
-      } else {
+      } else if (state.levelIndex === 1) {
+    // Glowing Stone Bridge at the end of Level 2
+    const bridgeX = portal.x - 95;
+    const bridgeY = portal.y + portal.h - 14;
+    const bridgeW = 155;
+
+    ctx.fillStyle = allCollected ? "#475569" : "#334155";
+    ctx.fillRect(bridgeX, bridgeY, bridgeW, 14);
+
+    // Stone arch / destination pillars
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(portal.x - 4, portal.y, 10, portal.h);
+    ctx.fillRect(portal.x + portal.w - 6, portal.y, 10, portal.h);
+
+    if (allCollected) {
+      ctx.shadowColor = "#38bdf8";
+      ctx.shadowBlur = 16;
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(bridgeX, bridgeY, bridgeW, 14);
+
+      ctx.fillStyle = "rgba(56, 189, 248, 0.38)";
+      ctx.beginPath();
+      ctx.roundRect(portal.x + 6, portal.y + 6, portal.w - 12, portal.h - 6, [18, 18, 0, 0]);
+      ctx.fill();
+    } else {
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(bridgeX, bridgeY, bridgeW, 14);
+    }
+  } else {
         state.decorations.push({
           type: "grass",
           x,
@@ -598,7 +628,37 @@ function update() {
         spawnParticles(e.x + e.w / 2, e.y + e.h / 2, "#a7f3d0", 14);
         playTone(520, 0.14, "triangle", 0.08);
         updateHUD();
-      } else {
+      } else if (state.levelIndex === 1) {
+    // Glowing Stone Bridge at the end of Level 2
+    const bridgeX = portal.x - 95;
+    const bridgeY = portal.y + portal.h - 14;
+    const bridgeW = 155;
+
+    ctx.fillStyle = allCollected ? "#475569" : "#334155";
+    ctx.fillRect(bridgeX, bridgeY, bridgeW, 14);
+
+    // Stone arch / destination pillars
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(portal.x - 4, portal.y, 10, portal.h);
+    ctx.fillRect(portal.x + portal.w - 6, portal.y, 10, portal.h);
+
+    if (allCollected) {
+      ctx.shadowColor = "#38bdf8";
+      ctx.shadowBlur = 16;
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(bridgeX, bridgeY, bridgeW, 14);
+
+      ctx.fillStyle = "rgba(56, 189, 248, 0.38)";
+      ctx.beginPath();
+      ctx.roundRect(portal.x + 6, portal.y + 6, portal.w - 12, portal.h - 6, [18, 18, 0, 0]);
+      ctx.fill();
+    } else {
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(bridgeX, bridgeY, bridgeW, 14);
+    }
+  } else {
         damagePlayer();
       }
     }
@@ -657,7 +717,37 @@ function update() {
       levelCompleteTitle.textContent = `${lvl.name} Cleared!`;
       levelCompleteDesc.textContent = `Proceed to Level ${state.levelIndex + 2}: ${LEVELS[state.levelIndex + 1].name}.`;
       setOverlay("levelComplete");
+    } else if (state.levelIndex === 1) {
+    // Glowing Stone Bridge at the end of Level 2
+    const bridgeX = portal.x - 95;
+    const bridgeY = portal.y + portal.h - 14;
+    const bridgeW = 155;
+
+    ctx.fillStyle = allCollected ? "#475569" : "#334155";
+    ctx.fillRect(bridgeX, bridgeY, bridgeW, 14);
+
+    // Stone arch / destination pillars
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(portal.x - 4, portal.y, 10, portal.h);
+    ctx.fillRect(portal.x + portal.w - 6, portal.y, 10, portal.h);
+
+    if (allCollected) {
+      ctx.shadowColor = "#38bdf8";
+      ctx.shadowBlur = 16;
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(bridgeX, bridgeY, bridgeW, 14);
+
+      ctx.fillStyle = "rgba(56, 189, 248, 0.38)";
+      ctx.beginPath();
+      ctx.roundRect(portal.x + 6, portal.y + 6, portal.w - 12, portal.h - 6, [18, 18, 0, 0]);
+      ctx.fill();
     } else {
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(bridgeX, bridgeY, bridgeW, 14);
+    }
+  } else {
       victoryStats.textContent = `You conquered all 3 realms with a final score of ${state.score}!`;
       setOverlay("victory");
     }
@@ -884,7 +974,37 @@ function draw() {
       ctx.beginPath();
       ctx.roundRect(portal.x + 4, portal.y + 4, portal.w - 8, portal.h - 4, [18, 18, 0, 0]);
       ctx.fill();
+    } else if (state.levelIndex === 1) {
+    // Glowing Stone Bridge at the end of Level 2
+    const bridgeX = portal.x - 95;
+    const bridgeY = portal.y + portal.h - 14;
+    const bridgeW = 155;
+
+    ctx.fillStyle = allCollected ? "#475569" : "#334155";
+    ctx.fillRect(bridgeX, bridgeY, bridgeW, 14);
+
+    // Stone arch / destination pillars
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(portal.x - 4, portal.y, 10, portal.h);
+    ctx.fillRect(portal.x + portal.w - 6, portal.y, 10, portal.h);
+
+    if (allCollected) {
+      ctx.shadowColor = "#38bdf8";
+      ctx.shadowBlur = 16;
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(bridgeX, bridgeY, bridgeW, 14);
+
+      ctx.fillStyle = "rgba(56, 189, 248, 0.38)";
+      ctx.beginPath();
+      ctx.roundRect(portal.x + 6, portal.y + 6, portal.w - 12, portal.h - 6, [18, 18, 0, 0]);
+      ctx.fill();
     } else {
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(bridgeX, bridgeY, bridgeW, 14);
+    }
+  } else {
       // Closed wooden doors with planks
       ctx.fillStyle = "#7c4d2b";
       ctx.beginPath();
@@ -896,6 +1016,36 @@ function draw() {
       ctx.moveTo(portal.x + portal.w / 2, portal.y + 4);
       ctx.lineTo(portal.x + portal.w / 2, portal.y + portal.h);
       ctx.stroke();
+    }
+  } else if (state.levelIndex === 1) {
+    // Glowing Stone Bridge at the end of Level 2
+    const bridgeX = portal.x - 95;
+    const bridgeY = portal.y + portal.h - 14;
+    const bridgeW = 155;
+
+    ctx.fillStyle = allCollected ? "#475569" : "#334155";
+    ctx.fillRect(bridgeX, bridgeY, bridgeW, 14);
+
+    // Stone arch / destination pillars
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(portal.x - 4, portal.y, 10, portal.h);
+    ctx.fillRect(portal.x + portal.w - 6, portal.y, 10, portal.h);
+
+    if (allCollected) {
+      ctx.shadowColor = "#38bdf8";
+      ctx.shadowBlur = 16;
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(bridgeX, bridgeY, bridgeW, 14);
+
+      ctx.fillStyle = "rgba(56, 189, 248, 0.38)";
+      ctx.beginPath();
+      ctx.roundRect(portal.x + 6, portal.y + 6, portal.w - 12, portal.h - 6, [18, 18, 0, 0]);
+      ctx.fill();
+    } else {
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(bridgeX, bridgeY, bridgeW, 14);
     }
   } else {
     ctx.beginPath();
