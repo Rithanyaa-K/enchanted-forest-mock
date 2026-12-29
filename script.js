@@ -730,21 +730,84 @@ function draw() {
     ctx.fill();
   }
 
-  // Player
+  // Player: Small Forest Explorer carrying a glowing lantern
   if (player.invulnTimer % 6 < 4) {
-    ctx.fillStyle = "#10b981"; // Cloak
+    const cx = player.x + player.w / 2;
+    const isMoving = Math.abs(player.vx) > 0.4;
+    const walkBob = isMoving && player.onGround ? Math.sin(state.time * 12) * 2.5 : 0;
+
+    // Boots
+    ctx.fillStyle = "#451a03";
+    ctx.fillRect(player.x + 6, player.y + player.h - 8 + walkBob, 7, 8);
+    ctx.fillRect(player.x + player.w - 13, player.y + player.h - 8 - walkBob, 7, 8);
+
+    // Explorer Tunic / Cloak
+    ctx.fillStyle = "#059669";
     ctx.beginPath();
-    ctx.roundRect(player.x, player.y + 12, player.w, player.h - 12, 6);
+    ctx.roundRect(player.x + 4, player.y + 15, player.w - 8, player.h - 21, 5);
     ctx.fill();
-    // Hood / Head
-    ctx.fillStyle = "#047857";
+
+    // Satchel strap
+    ctx.strokeStyle = "#92400e";
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.arc(player.x + player.w / 2, player.y + 12, 12, 0, Math.PI * 2);
+    ctx.moveTo(player.x + 6, player.y + 17);
+    ctx.lineTo(player.x + player.w - 6, player.y + 32);
+    ctx.stroke();
+
+    // Face
+    ctx.fillStyle = "#fde68a";
+    ctx.beginPath();
+    ctx.arc(cx, player.y + 12, 8.5, 0, Math.PI * 2);
     ctx.fill();
-    // Glowing eyes
+
+    // Explorer Hat
+    ctx.fillStyle = "#065f46";
+    ctx.beginPath();
+    ctx.arc(cx, player.y + 9, 10, Math.PI, 0);
+    ctx.fill();
+    ctx.fillRect(cx - 13, player.y + 8, 26, 3.5);
+
+    // Eyes
+    ctx.fillStyle = "#1e293b";
+    const eyeX = player.facing > 0 ? cx + 2 : cx - 6;
+    ctx.fillRect(eyeX, player.y + 10, 2.5, 3);
+
+    // Arm & Glowing Lantern
+    const handX = player.facing > 0 ? player.x + player.w + 4 : player.x - 4;
+    const handY = player.y + 24 + walkBob * 0.5;
+
+    ctx.strokeStyle = "#047857";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(cx + player.facing * 6, player.y + 20);
+    ctx.lineTo(handX, handY);
+    ctx.stroke();
+
+    // Lantern handle & housing
+    ctx.strokeStyle = "#78350f";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(handX, handY);
+    ctx.lineTo(handX, handY + 5);
+    ctx.stroke();
+
+    // Lantern radial glow
+    const lanternGlow = ctx.createRadialGradient(handX, handY + 9, 2, handX, handY + 9, 34);
+    lanternGlow.addColorStop(0, "rgba(254, 240, 138, 0.75)");
+    lanternGlow.addColorStop(0.45, "rgba(251, 191, 36, 0.28)");
+    lanternGlow.addColorStop(1, "rgba(251, 191, 36, 0)");
+    ctx.fillStyle = lanternGlow;
+    ctx.beginPath();
+    ctx.arc(handX, handY + 9, 34, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Lantern core
     ctx.fillStyle = "#fef08a";
-    const px = player.facing > 0 ? player.x + 18 : player.x + 8;
-    ctx.fillRect(px, player.y + 10, 4, 4);
+    ctx.fillRect(handX - 3.5, handY + 5, 7, 8);
+    ctx.strokeStyle = "#b45309";
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(handX - 3.5, handY + 5, 7, 8);
   }
 
   // Particles
