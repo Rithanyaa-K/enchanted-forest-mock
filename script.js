@@ -21,6 +21,7 @@ const victoryStats = document.getElementById("victoryStats");
 const LEVELS = [
   {
     name: "Magical Light Trail",
+    timeLimit: 90,
     worldWidth: 2100,
     skyTop: "#081c15",
     skyBottom: "#1b4332",
@@ -66,6 +67,7 @@ const LEVELS = [
   },
   {
     name: "Forest of Moving Shadows",
+    timeLimit: 120,
     worldWidth: 2500,
     skyTop: "#0d0824",
     skyBottom: "#24164d",
@@ -136,6 +138,7 @@ const LEVELS = [
   },
   {
     name: "Hidden Shrine Awakening",
+    timeLimit: 150,
     worldWidth: 2700,
     skyTop: "#1f1209",
     skyBottom: "#4a2511",
@@ -239,7 +242,7 @@ const state = {
   fireflies: [],
   decorations: [],
   magicalLights: [],
-  elapsedSeconds: 0,
+  timeLeft: 90,
   frameCount: 0,
   time: 0
 };
@@ -366,6 +369,8 @@ function loadLevel(index) {
   player.sparkCooldown = 0;
 
   state.cameraX = 0;
+  state.timeLeft = lvl.timeLimit || 120;
+  state.frameCount = 0;
   state.shrineAwakened = false;
   state.sparks = [];
   state.particles = [];
@@ -421,7 +426,7 @@ function updateHUD() {
   const collected = state.crystals.filter((c) => c.collected).length;
   levelDisplay.textContent = `Level ${state.levelIndex + 1} / ${LEVELS.length}: ${lvl.name}`;
   healthDisplay.textContent = "❤️".repeat(Math.max(0, player.health)) + "🖤".repeat(Math.max(0, player.maxHealth - player.health));
-  timerDisplay.textContent = `⏱️ ${formatTime(state.elapsedSeconds)}`;
+  timerDisplay.textContent = `⏳ ${formatTime(state.timeLeft)}`;
   crystalDisplay.textContent = `💎 ${collected} / ${state.crystals.length}`;
   scoreDisplay.textContent = `✨ ${state.score}`;
 }
@@ -498,8 +503,13 @@ function update() {
 
   state.frameCount++;
   if (state.frameCount % 60 === 0) {
-    state.elapsedSeconds++;
-    timerDisplay.textContent = `⏱️ ${formatTime(state.elapsedSeconds)}`;
+    state.timeLeft = Math.max(0, state.timeLeft - 1);
+    timerDisplay.textContent = `⏳ ${formatTime(state.timeLeft)}`;
+    if (state.timeLeft <= 0) {
+      playTone(150, 0.3, "sawtooth", 0.09);
+      setOverlay("gameOver");
+      return;
+    }
   }
 
   const lvl = LEVELS[state.levelIndex];
