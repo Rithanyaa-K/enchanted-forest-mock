@@ -207,6 +207,7 @@ const state = {
   enemies: [],
   obstacles: [],
   switches: [],
+  shrineAwakened: false,
   sparks: [],
   particles: [],
   fireflies: [],
@@ -339,6 +340,7 @@ function loadLevel(index) {
   player.sparkCooldown = 0;
 
   state.cameraX = 0;
+  state.shrineAwakened = false;
   state.sparks = [];
   state.particles = [];
 
@@ -745,6 +747,34 @@ function update() {
   // Portal check (unlocked when all crystals & switches are completed)
   const allCollected = state.crystals.every((c) => c.collected);
   const allSwitchesActivated = state.switches.every((s) => s.activated);
+
+  // Trigger Level 3 Shrine Awakening animation once all switches are activated
+  if (state.levelIndex === 2 && allSwitchesActivated && !state.shrineAwakened) {
+    state.shrineAwakened = true;
+    const sx = lvl.portal.x + lvl.portal.w / 2;
+    const sy = lvl.portal.y + lvl.portal.h / 2;
+    spawnParticles(sx, sy, "#fde047", 28);
+    playTone(523, 0.22, "sine", 0.08);
+    playTone(659, 0.28, "sine", 0.07);
+    playTone(784, 0.36, "sine", 0.08);
+  }
+
+  // Continuous golden shrine particles when awakened
+  if (state.levelIndex === 2 && state.shrineAwakened && state.frameCount % 6 === 0) {
+    const sx = lvl.portal.x + Math.random() * lvl.portal.w;
+    const sy = lvl.portal.y + lvl.portal.h - 10;
+    state.particles.push({
+      x: sx,
+      y: sy,
+      vx: (Math.random() - 0.5) * 0.8,
+      vy: -1.2 - Math.random() * 1.4,
+      life: 32,
+      maxLife: 32,
+      color: "#fde047",
+      size: 2.5 + Math.random() * 2.5
+    });
+  }
+
   if (allCollected && allSwitchesActivated && rectOverlap(player, lvl.portal)) {
     state.score += 300;
     updateHUD();
@@ -1113,10 +1143,43 @@ function draw() {
     ctx.closePath();
     ctx.fill();
 
-    if (shrineReady) {
+    if (allSwitchesActivated || shrineReady) {
+      const cx = portal.x + portal.w / 2;
+      const cy = portal.y + portal.h / 2;
+      const pulse = 0.85 + 0.15 * Math.sin(state.time * 4);
+
+      // Golden awakening aura
+      const aura = ctx.createRadialGradient(cx, cy, 6, cx, cy, 68 * pulse);
+      aura.addColorStop(0, "rgba(254, 240, 138, 0.7)");
+      aura.addColorStop(0.5, "rgba(251, 191, 36, 0.3)");
+      aura.addColorStop(1, "rgba(251, 191, 36, 0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 68 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Rotating magical circles
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(state.time * 0.9);
+      ctx.strokeStyle = "rgba(253, 224, 71, 0.75)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.arc(0, 0, 44, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.rotate(-state.time * 1.6);
+      ctx.strokeStyle = "rgba(251, 191, 36, 0.65)";
+      ctx.setLineDash([4, 8]);
+      ctx.beginPath();
+      ctx.arc(0, 0, 32, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
       ctx.shadowColor = "#fbbf24";
       ctx.shadowBlur = 20;
-      ctx.fillStyle = "rgba(251, 191, 36, 0.45)";
+      ctx.fillStyle = shrineReady ? "rgba(251, 191, 36, 0.52)" : "rgba(251, 191, 36, 0.25)";
       ctx.beginPath();
       ctx.roundRect(portal.x + 6, portal.y + 14, portal.w - 12, portal.h - 14, [14, 14, 0, 0]);
       ctx.fill();
