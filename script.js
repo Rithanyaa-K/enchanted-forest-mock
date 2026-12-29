@@ -781,17 +781,56 @@ function draw() {
     ctx.restore();
   }
 
-  // Portal
+  // Portal / Magical Wooden Gate (Level 1)
   const allCollected = state.crystals.every((c) => c.collected);
   const portal = lvl.portal;
   ctx.save();
-  ctx.beginPath();
-  ctx.ellipse(portal.x + portal.w / 2, portal.y + portal.h / 2, portal.w / 2, portal.h / 2, 0, 0, Math.PI * 2);
-  ctx.fillStyle = allCollected ? "rgba(52, 211, 153, 0.35)" : "rgba(148, 163, 184, 0.18)";
-  ctx.fill();
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = allCollected ? "#34d399" : "#64748b";
-  ctx.stroke();
+  if (state.levelIndex === 0) {
+    // Small magical wooden gate
+    ctx.fillStyle = "#5c3a21";
+    ctx.beginPath();
+    ctx.roundRect(portal.x - 4, portal.y - 6, portal.w + 8, portal.h + 6, [24, 24, 0, 0]);
+    ctx.fill();
+
+    if (allCollected) {
+      // Open gate revealing glowing magical passage
+      const gateGlow = ctx.createRadialGradient(
+        portal.x + portal.w / 2,
+        portal.y + portal.h / 2,
+        4,
+        portal.x + portal.w / 2,
+        portal.y + portal.h / 2,
+        42
+      );
+      gateGlow.addColorStop(0, "rgba(167, 243, 208, 0.95)");
+      gateGlow.addColorStop(0.6, "rgba(52, 211, 153, 0.45)");
+      gateGlow.addColorStop(1, "rgba(16, 185, 129, 0)");
+      ctx.fillStyle = gateGlow;
+      ctx.beginPath();
+      ctx.roundRect(portal.x + 4, portal.y + 4, portal.w - 8, portal.h - 4, [18, 18, 0, 0]);
+      ctx.fill();
+    } else {
+      // Closed wooden doors with planks
+      ctx.fillStyle = "#7c4d2b";
+      ctx.beginPath();
+      ctx.roundRect(portal.x + 4, portal.y + 4, portal.w - 8, portal.h - 4, [18, 18, 0, 0]);
+      ctx.fill();
+      ctx.strokeStyle = "#3e2723";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(portal.x + portal.w / 2, portal.y + 4);
+      ctx.lineTo(portal.x + portal.w / 2, portal.y + portal.h);
+      ctx.stroke();
+    }
+  } else {
+    ctx.beginPath();
+    ctx.ellipse(portal.x + portal.w / 2, portal.y + portal.h / 2, portal.w / 2, portal.h / 2, 0, 0, Math.PI * 2);
+    ctx.fillStyle = allCollected ? "rgba(52, 211, 153, 0.35)" : "rgba(148, 163, 184, 0.18)";
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = allCollected ? "#34d399" : "#64748b";
+    ctx.stroke();
+  }
   ctx.restore();
 
   // Crystals
