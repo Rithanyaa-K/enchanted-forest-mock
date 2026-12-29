@@ -92,7 +92,6 @@ const LEVELS = [
       { x: 280, y: 300 },
       { x: 630, y: 370 },
       { x: 1240, y: 200 },
-      { x: 1810, y: 290 },
       { x: 2010, y: 220 }
     ],
     enemies: [
@@ -107,19 +106,32 @@ const LEVELS = [
       { x: 1540, y: 340, w: 26, h: 26, moveY: 50, speed: 1.3 },
       { x: 2060, y: 260, w: 26, h: 26, moveY: 40, speed: 1.1 }
     ],
-    trail: [
-      { x: 120, y: 420 },
-      { x: 280, y: 300 },
-      { x: 460, y: 380 },
-      { x: 630, y: 370 },
-      { x: 880, y: 410 },
-      { x: 1040, y: 280 },
-      { x: 1240, y: 200 },
-      { x: 1450, y: 350 },
-      { x: 1680, y: 410 },
-      { x: 1810, y: 290 },
-      { x: 2010, y: 220 },
-      { x: 2250, y: 270 }
+    trails: [
+      [
+        { x: 120, y: 420 },
+        { x: 280, y: 300 },
+        { x: 460, y: 380 },
+        { x: 630, y: 370 },
+        { x: 880, y: 410 },
+        { x: 1040, y: 280 },
+        { x: 1240, y: 200 },
+        { x: 1450, y: 350 },
+        { x: 1680, y: 410 },
+        { x: 1810, y: 290 },
+        { x: 2010, y: 220 },
+        { x: 2250, y: 270 }
+      ],
+      [
+        { x: 120, y: 420 },
+        { x: 340, y: 410 },
+        { x: 630, y: 370 },
+        { x: 960, y: 300 },
+        { x: 1240, y: 200 },
+        { x: 1420, y: 290 },
+        { x: 1740, y: 310 },
+        { x: 2010, y: 220 },
+        { x: 2250, y: 270 }
+      ]
     ]
   },
   {
@@ -592,22 +604,25 @@ function update() {
     }
   }
 
-  // Magical Light Trail (if defined for the level)
-  if (lvl.trail && lvl.trail.length > 1) {
+  // Magical Light Trail (supports static trail or occasionally shifting trails)
+  const activeTrail = lvl.trails
+    ? lvl.trails[Math.floor(state.time / 4.5) % lvl.trails.length]
+    : lvl.trail;
+  if (activeTrail && activeTrail.length > 1) {
     ctx.save();
     ctx.strokeStyle = "rgba(167, 243, 208, 0.28)";
     ctx.lineWidth = 4;
     ctx.setLineDash([8, 10]);
     ctx.beginPath();
-    ctx.moveTo(lvl.trail[0].x, lvl.trail[0].y);
-    for (let i = 1; i < lvl.trail.length; i++) {
-      ctx.lineTo(lvl.trail[i].x, lvl.trail[i].y);
+    ctx.moveTo(activeTrail[0].x, activeTrail[0].y);
+    for (let i = 1; i < activeTrail.length; i++) {
+      ctx.lineTo(activeTrail[i].x, activeTrail[i].y);
     }
     ctx.stroke();
     ctx.setLineDash([]);
 
-    for (let i = 0; i < lvl.trail.length; i++) {
-      const pt = lvl.trail[i];
+    for (let i = 0; i < activeTrail.length; i++) {
+      const pt = activeTrail[i];
       const pulse = 0.7 + 0.3 * Math.sin(state.time * 3 + i * 0.6);
       ctx.shadowColor = "#6ee7b7";
       ctx.shadowBlur = 14;
@@ -811,22 +826,25 @@ function draw() {
     }
   }
 
-  // Magical Light Trail (if defined for the level)
-  if (lvl.trail && lvl.trail.length > 1) {
+  // Magical Light Trail (supports static trail or occasionally shifting trails)
+  const activeTrail = lvl.trails
+    ? lvl.trails[Math.floor(state.time / 4.5) % lvl.trails.length]
+    : lvl.trail;
+  if (activeTrail && activeTrail.length > 1) {
     ctx.save();
     ctx.strokeStyle = "rgba(167, 243, 208, 0.28)";
     ctx.lineWidth = 4;
     ctx.setLineDash([8, 10]);
     ctx.beginPath();
-    ctx.moveTo(lvl.trail[0].x, lvl.trail[0].y);
-    for (let i = 1; i < lvl.trail.length; i++) {
-      ctx.lineTo(lvl.trail[i].x, lvl.trail[i].y);
+    ctx.moveTo(activeTrail[0].x, activeTrail[0].y);
+    for (let i = 1; i < activeTrail.length; i++) {
+      ctx.lineTo(activeTrail[i].x, activeTrail[i].y);
     }
     ctx.stroke();
     ctx.setLineDash([]);
 
-    for (let i = 0; i < lvl.trail.length; i++) {
-      const pt = lvl.trail[i];
+    for (let i = 0; i < activeTrail.length; i++) {
+      const pt = activeTrail[i];
       const pulse = 0.7 + 0.3 * Math.sin(state.time * 3 + i * 0.6);
       ctx.shadowColor = "#6ee7b7";
       ctx.shadowBlur = 14;
