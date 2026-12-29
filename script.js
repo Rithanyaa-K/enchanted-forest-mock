@@ -177,6 +177,8 @@ const player = {
   jumpForce: -12.5,
   gravity: 0.58,
   onGround: false,
+  coyoteTimer: 0,
+  jumpBuffer: 0,
   facing: 1,
   health: 3,
   maxHealth: 3,
@@ -373,25 +375,39 @@ function update() {
     p.dy = p.y - prevY;
   }
 
-  // Player horizontal movement
+  // Smooth horizontal movement (acceleration & deceleration)
   const moveLeft = state.keys["ArrowLeft"] || state.keys["KeyA"];
   const moveRight = state.keys["ArrowRight"] || state.keys["KeyD"];
+  let targetVx = 0;
   if (moveLeft && !moveRight) {
-    player.vx = -player.speed;
+    targetVx = -player.speed;
     player.facing = -1;
   } else if (moveRight && !moveLeft) {
-    player.vx = player.speed;
+    targetVx = player.speed;
     player.facing = 1;
-  } else {
-    player.vx *= 0.78;
-    if (Math.abs(player.vx) < 0.2) player.vx = 0;
+  }
+  player.vx += (targetVx - player.vx) * 0.25;
+  if (Math.abs(player.vx) < 0.1 && targetVx === 0) player.vx = 0;
+
+  // Coyote time & jump buffer for easy, forgiving platforming
+  if (player.onGround) {
+    player.coyoteTimer = 7;
+  } else if (player.coyoteTimer > 0) {
+    player.coyoteTimer--;
   }
 
-  // Jump
   const jumpPressed = state.keys["ArrowUp"] || state.keys["KeyW"] || state.keys["Space"];
-  if (jumpPressed && player.onGround) {
+  if (jumpPressed) {
+    player.jumpBuffer = 7;
+  } else if (player.jumpBuffer > 0) {
+    player.jumpBuffer--;
+  }
+
+  if (player.jumpBuffer > 0 && player.coyoteTimer > 0) {
     player.vy = player.jumpForce;
     player.onGround = false;
+    player.coyoteTimer = 0;
+    player.jumpBuffer = 0;
     spawnParticles(player.x + player.w / 2, player.y + player.h, "#a7f3d0", 6);
     playTone(420, 0.14, "sine", 0.07);
   }
@@ -403,13 +419,23 @@ function update() {
   if (player.invulnTimer > 0) player.invulnTimer--;
   if (player.sparkCooldown > 0) player.sparkCooldown--;
 
-  // Apply gravity & move
+  // Apply gravity & move, clamping to world boundaries
   player.vy = Math.min(player.vy + player.gravity, 14);
   player.x += player.vx;
-  player.x = Math.max(0, Math.min(lvl.worldWidth - player.w, player.x));
+  if (player.x < 0) {
+    player.x = 0;
+    player.vx = 0;
+  } else if (player.x > lvl.worldWidth - player.w) {
+    player.x = lvl.worldWidth - player.w;
+    player.vx = 0;
+  }
 
   const prevBottom = player.y + player.h;
   player.y += player.vy;
+  if (player.y < 0) {
+    player.y = 0;
+    if (player.vy < 0) player.vy = 0;
+  }
   player.onGround = false;
 
   // Platform collisions (top landing)
