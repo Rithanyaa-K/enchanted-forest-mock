@@ -96,10 +96,30 @@ const LEVELS = [
       { x: 2010, y: 220 }
     ],
     enemies: [
-      { x: 280, y: 430, minX: 180, maxX: 430, speed: 1.8, type: "wisp" },
-      { x: 980, y: 430, minX: 880, maxX: 1240, speed: 2.2, type: "wisp" },
-      { x: 1760, y: 430, minX: 1640, maxX: 2000, speed: 2.3, type: "wisp" },
-      { x: 2220, y: 290, minX: 2150, maxX: 2320, speed: 1.7, type: "wisp" }
+      { x: 280, y: 430, minX: 180, maxX: 430, speed: 0.9, type: "wisp" },
+      { x: 980, y: 430, minX: 880, maxX: 1240, speed: 1.1, type: "wisp" },
+      { x: 1760, y: 430, minX: 1640, maxX: 2000, speed: 1.2, type: "wisp" },
+      { x: 2220, y: 290, minX: 2150, maxX: 2320, speed: 0.95, type: "wisp" }
+    ],
+    obstacles: [
+      { x: 500, y: 360, w: 26, h: 26, moveY: 45, speed: 1.2 },
+      { x: 1090, y: 270, w: 26, h: 26, moveX: 55, speed: 1.1 },
+      { x: 1540, y: 340, w: 26, h: 26, moveY: 50, speed: 1.3 },
+      { x: 2060, y: 260, w: 26, h: 26, moveY: 40, speed: 1.1 }
+    ],
+    trail: [
+      { x: 120, y: 420 },
+      { x: 280, y: 300 },
+      { x: 460, y: 380 },
+      { x: 630, y: 370 },
+      { x: 880, y: 410 },
+      { x: 1040, y: 280 },
+      { x: 1240, y: 200 },
+      { x: 1450, y: 350 },
+      { x: 1680, y: 410 },
+      { x: 1810, y: 290 },
+      { x: 2010, y: 220 },
+      { x: 2250, y: 270 }
     ]
   },
   {
@@ -169,6 +189,7 @@ const state = {
   platforms: [],
   crystals: [],
   enemies: [],
+  obstacles: [],
   sparks: [],
   particles: [],
   fireflies: [],
@@ -296,6 +317,12 @@ function loadLevel(index) {
     h: 30,
     dir: 1,
     alive: true
+  }));
+
+  state.obstacles = (lvl.obstacles || []).map((o) => ({
+    ...o,
+    baseX: o.x,
+    baseY: o.y
   }));
 
   initFireflies(lvl.fireflyColor);
@@ -484,6 +511,23 @@ function update() {
     return;
   }
 
+  // Moving Obstacles (Shadow Orbs)
+  for (const o of state.obstacles) {
+    ctx.save();
+    const ox = o.x + o.w / 2;
+    const oy = o.y + o.h / 2;
+    ctx.shadowColor = "#c084fc";
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = "#581c87";
+    ctx.beginPath();
+    ctx.arc(ox, oy, o.w / 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#e879f9";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  }
+
   // Sparks update
   for (let i = state.sparks.length - 1; i >= 0; i--) {
     const s = state.sparks[i];
@@ -573,6 +617,19 @@ function update() {
       ctx.fill();
     }
     ctx.restore();
+  }
+
+  // Moving obstacles update & collision
+  for (const o of state.obstacles) {
+    if (o.moveX) {
+      o.x = o.baseX + Math.sin(state.time * o.speed) * o.moveX;
+    }
+    if (o.moveY) {
+      o.y = o.baseY + Math.sin(state.time * o.speed) * o.moveY;
+    }
+    if (rectOverlap(player, o)) {
+      damagePlayer();
+    }
   }
 
   // Portal check (unlocked when all crystals are collected)
@@ -865,6 +922,23 @@ function draw() {
     const eyeOffset = e.dir > 0 ? 18 : 6;
     ctx.fillRect(e.x + eyeOffset, e.y + 8, 5, 5);
     ctx.fillRect(e.x + eyeOffset + 7, e.y + 8, 5, 5);
+  }
+
+  // Moving Obstacles (Shadow Orbs)
+  for (const o of state.obstacles) {
+    ctx.save();
+    const ox = o.x + o.w / 2;
+    const oy = o.y + o.h / 2;
+    ctx.shadowColor = "#c084fc";
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = "#581c87";
+    ctx.beginPath();
+    ctx.arc(ox, oy, o.w / 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#e879f9";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
   }
 
   // Sparks
