@@ -6,6 +6,7 @@ const levelDisplay = document.getElementById("levelDisplay");
 const healthDisplay = document.getElementById("healthDisplay");
 const crystalDisplay = document.getElementById("crystalDisplay");
 const scoreDisplay = document.getElementById("scoreDisplay");
+const timerDisplay = document.getElementById("timerDisplay");
 
 const startOverlay = document.getElementById("startOverlay");
 const levelOverlay = document.getElementById("levelOverlay");
@@ -19,8 +20,8 @@ const victoryStats = document.getElementById("victoryStats");
 // Exactly 3 Playable Levels
 const LEVELS = [
   {
-    name: "Whispering Glade",
-    worldWidth: 2200,
+    name: "Magical Light Trail",
+    worldWidth: 2100,
     skyTop: "#081c15",
     skyBottom: "#1b4332",
     groundColor: "#1e3a2f",
@@ -28,30 +29,41 @@ const LEVELS = [
     treeColor: "#0f291e",
     fireflyColor: "#a7f3d0",
     spawn: { x: 80, y: 380 },
-    portal: { x: 2040, y: 350, w: 56, h: 90 },
+    portal: { x: 1960, y: 350, w: 56, h: 90 },
     platforms: [
-      { x: 0, y: 460, w: 620, h: 80 },
-      { x: 700, y: 460, w: 460, h: 80 },
-      { x: 1250, y: 460, w: 950, h: 80 },
-      { x: 260, y: 360, w: 150, h: 22 },
-      { x: 480, y: 290, w: 140, h: 22 },
-      { x: 780, y: 340, w: 160, h: 22 },
-      { x: 1020, y: 260, w: 150, h: 22 },
-      { x: 1360, y: 350, w: 160, h: 22 },
-      { x: 1620, y: 280, w: 160, h: 22 },
-      { x: 1860, y: 400, w: 120, h: 22 }
+      { x: 0, y: 460, w: 720, h: 80 },
+      { x: 780, y: 460, w: 540, h: 80 },
+      { x: 1380, y: 460, w: 720, h: 80 },
+      { x: 260, y: 380, w: 180, h: 22 },
+      { x: 500, y: 330, w: 160, h: 22 },
+      { x: 900, y: 370, w: 180, h: 22 },
+      { x: 1140, y: 310, w: 160, h: 22 },
+      { x: 1500, y: 370, w: 180, h: 22 },
+      { x: 1740, y: 410, w: 140, h: 22 }
     ],
     crystals: [
-      { x: 325, y: 320 },
-      { x: 540, y: 250 },
-      { x: 1085, y: 220 },
-      { x: 1690, y: 240 }
+      { x: 350, y: 340 },
+      { x: 580, y: 290 },
+      { x: 1220, y: 270 },
+      { x: 1590, y: 330 }
     ],
-    enemies: [
-      { x: 420, y: 430, minX: 280, maxX: 580, speed: 1.5, type: "slime" },
-      { x: 860, y: 430, minX: 720, maxX: 1120, speed: 1.8, type: "slime" },
-      { x: 1500, y: 430, minX: 1300, maxX: 1780, speed: 2.0, type: "slime" }
-    ]
+    trail: [
+      { x: 140, y: 430 },
+      { x: 220, y: 410 },
+      { x: 350, y: 350 },
+      { x: 460, y: 340 },
+      { x: 580, y: 300 },
+      { x: 750, y: 420 },
+      { x: 860, y: 410 },
+      { x: 990, y: 340 },
+      { x: 1220, y: 280 },
+      { x: 1350, y: 420 },
+      { x: 1470, y: 400 },
+      { x: 1590, y: 340 },
+      { x: 1780, y: 380 },
+      { x: 1920, y: 400 }
+    ],
+    enemies: []
   },
   {
     name: "Moonlit Ruins",
@@ -163,6 +175,8 @@ const state = {
   fireflies: [],
   decorations: [],
   magicalLights: [],
+  elapsedSeconds: 0,
+  frameCount: 0,
   time: 0
 };
 
@@ -290,11 +304,18 @@ function loadLevel(index) {
   updateHUD();
 }
 
+function formatTime(totalSeconds) {
+  const mins = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+  const secs = String(totalSeconds % 60).padStart(2, "0");
+  return `${mins}:${secs}`;
+}
+
 function updateHUD() {
   const lvl = LEVELS[state.levelIndex];
   const collected = state.crystals.filter((c) => c.collected).length;
   levelDisplay.textContent = `Level ${state.levelIndex + 1} / ${LEVELS.length}: ${lvl.name}`;
   healthDisplay.textContent = "❤️".repeat(Math.max(0, player.health)) + "🖤".repeat(Math.max(0, player.maxHealth - player.health));
+  timerDisplay.textContent = `⏱️ ${formatTime(state.elapsedSeconds)}`;
   crystalDisplay.textContent = `💎 ${collected} / ${state.crystals.length}`;
   scoreDisplay.textContent = `✨ ${state.score}`;
 }
@@ -358,6 +379,12 @@ function rectOverlap(a, b) {
 function update() {
   state.time += 0.03;
   if (state.mode !== "playing") return;
+
+  state.frameCount++;
+  if (state.frameCount % 60 === 0) {
+    state.elapsedSeconds++;
+    timerDisplay.textContent = `⏱️ ${formatTime(state.elapsedSeconds)}`;
+  }
 
   const lvl = LEVELS[state.levelIndex];
 
@@ -520,6 +547,33 @@ function update() {
         damagePlayer();
       }
     }
+  }
+
+  // Magical Light Trail (if defined for the level)
+  if (lvl.trail && lvl.trail.length > 1) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(167, 243, 208, 0.28)";
+    ctx.lineWidth = 4;
+    ctx.setLineDash([8, 10]);
+    ctx.beginPath();
+    ctx.moveTo(lvl.trail[0].x, lvl.trail[0].y);
+    for (let i = 1; i < lvl.trail.length; i++) {
+      ctx.lineTo(lvl.trail[i].x, lvl.trail[i].y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    for (let i = 0; i < lvl.trail.length; i++) {
+      const pt = lvl.trail[i];
+      const pulse = 0.7 + 0.3 * Math.sin(state.time * 3 + i * 0.6);
+      ctx.shadowColor = "#6ee7b7";
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = `rgba(167, 243, 208, ${0.45 * pulse})`;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 5 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   // Portal check (unlocked when all crystals are collected)
@@ -701,6 +755,33 @@ function draw() {
     }
   }
 
+  // Magical Light Trail (if defined for the level)
+  if (lvl.trail && lvl.trail.length > 1) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(167, 243, 208, 0.28)";
+    ctx.lineWidth = 4;
+    ctx.setLineDash([8, 10]);
+    ctx.beginPath();
+    ctx.moveTo(lvl.trail[0].x, lvl.trail[0].y);
+    for (let i = 1; i < lvl.trail.length; i++) {
+      ctx.lineTo(lvl.trail[i].x, lvl.trail[i].y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    for (let i = 0; i < lvl.trail.length; i++) {
+      const pt = lvl.trail[i];
+      const pulse = 0.7 + 0.3 * Math.sin(state.time * 3 + i * 0.6);
+      ctx.shadowColor = "#6ee7b7";
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = `rgba(167, 243, 208, ${0.45 * pulse})`;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 5 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   // Portal
   const allCollected = state.crystals.every((c) => c.collected);
   const portal = lvl.portal;
@@ -871,6 +952,8 @@ window.addEventListener("keyup", (e) => {
 // UI Buttons
 document.getElementById("startBtn").addEventListener("click", () => {
   state.score = 0;
+  state.elapsedSeconds = 0;
+  state.frameCount = 0;
   loadLevel(0);
   setOverlay("playing");
 });
@@ -887,6 +970,8 @@ document.getElementById("retryBtn").addEventListener("click", () => {
 
 document.getElementById("playAgainBtn").addEventListener("click", () => {
   state.score = 0;
+  state.elapsedSeconds = 0;
+  state.frameCount = 0;
   loadLevel(0);
   setOverlay("playing");
 });
