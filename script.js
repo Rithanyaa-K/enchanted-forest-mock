@@ -65,14 +65,14 @@ const LEVELS = [
     enemies: []
   },
   {
-    name: "Moonlit Ruins",
+    name: "Forest of Moving Shadows",
     worldWidth: 2500,
-    skyTop: "#0b1026",
-    skyBottom: "#1e2952",
-    groundColor: "#272744",
-    grassColor: "#6366f1",
-    treeColor: "#141833",
-    fireflyColor: "#93c5fd",
+    skyTop: "#0d0824",
+    skyBottom: "#24164d",
+    groundColor: "#1f1b3a",
+    grassColor: "#818cf8",
+    treeColor: "#120d2b",
+    fireflyColor: "#c084fc",
     spawn: { x: 70, y: 380 },
     portal: { x: 2350, y: 230, w: 56, h: 90 },
     platforms: [
