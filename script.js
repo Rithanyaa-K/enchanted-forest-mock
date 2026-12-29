@@ -528,10 +528,14 @@ function update() {
     p.dy = p.y - prevY;
   }
 
-  // Smooth horizontal movement (acceleration & deceleration)
+  // Smooth 4-directional movement (no jumping, no gravity)
   const moveLeft = state.keys["ArrowLeft"] || state.keys["KeyA"];
   const moveRight = state.keys["ArrowRight"] || state.keys["KeyD"];
+  const moveUp = state.keys["ArrowUp"] || state.keys["KeyW"];
+  const moveDown = state.keys["ArrowDown"] || state.keys["KeyS"];
+
   let targetVx = 0;
+  let targetVy = 0;
   if (moveLeft && !moveRight) {
     targetVx = -player.speed;
     player.facing = -1;
@@ -539,31 +543,16 @@ function update() {
     targetVx = player.speed;
     player.facing = 1;
   }
+  if (moveUp && !moveDown) {
+    targetVy = -player.speed;
+  } else if (moveDown && !moveUp) {
+    targetVy = player.speed;
+  }
+
   player.vx += (targetVx - player.vx) * 0.25;
+  player.vy += (targetVy - player.vy) * 0.25;
   if (Math.abs(player.vx) < 0.1 && targetVx === 0) player.vx = 0;
-
-  // Coyote time & jump buffer for easy, forgiving platforming
-  if (player.onGround) {
-    player.coyoteTimer = 7;
-  } else if (player.coyoteTimer > 0) {
-    player.coyoteTimer--;
-  }
-
-  const jumpPressed = state.keys["ArrowUp"] || state.keys["KeyW"] || state.keys["Space"];
-  if (jumpPressed) {
-    player.jumpBuffer = 7;
-  } else if (player.jumpBuffer > 0) {
-    player.jumpBuffer--;
-  }
-
-  if (player.jumpBuffer > 0 && player.coyoteTimer > 0) {
-    player.vy = player.jumpForce;
-    player.onGround = false;
-    player.coyoteTimer = 0;
-    player.jumpBuffer = 0;
-    spawnParticles(player.x + player.w / 2, player.y + player.h, "#a7f3d0", 6);
-    playTone(420, 0.14, "sine", 0.07);
-  }
+  if (Math.abs(player.vy) < 0.1 && targetVy === 0) player.vy = 0;
 
   if (state.keys["KeyF"]) {
     castSpark();
@@ -572,9 +561,9 @@ function update() {
   if (player.invulnTimer > 0) player.invulnTimer--;
   if (player.sparkCooldown > 0) player.sparkCooldown--;
 
-  // Apply gravity & move, clamping to world boundaries
-  player.vy = Math.min(player.vy + player.gravity, 14);
+  // Move and clamp to world boundaries
   player.x += player.vx;
+  player.y += player.vy;
   if (player.x < 0) {
     player.x = 0;
     player.vx = 0;
@@ -582,33 +571,12 @@ function update() {
     player.x = lvl.worldWidth - player.w;
     player.vx = 0;
   }
-
-  const prevBottom = player.y + player.h;
-  player.y += player.vy;
   if (player.y < 0) {
     player.y = 0;
-    if (player.vy < 0) player.vy = 0;
-  }
-  player.onGround = false;
-
-  // Platform collisions (top landing)
-  for (const p of state.platforms) {
-    const withinX = player.x + player.w > p.x + 4 && player.x < p.x + p.w - 4;
-    if (withinX && player.vy >= 0 && prevBottom <= p.y + 10 && player.y + player.h >= p.y) {
-      player.y = p.y - player.h;
-      player.vy = 0;
-      player.onGround = true;
-      player.x += p.dx;
-    }
-  }
-
-  // Pitfall check
-  if (player.y > canvas.height + 60) {
-    player.health = 0;
-    updateHUD();
-    playTone(150, 0.3, "sawtooth", 0.09);
-    setOverlay("gameOver");
-    return;
+    player.vy = 0;
+  } else if (player.y > canvas.height - player.h) {
+    player.y = canvas.height - player.h;
+    player.vy = 0;
   }
 
   // Moving Obstacles (Shadow Orbs)
@@ -827,8 +795,15 @@ function update() {
     playTone(880, 0.28, "sine", 0.09);
     if (state.levelIndex < LEVELS.length - 1) {
       levelCompleteTitle.textContent = `${lvl.name} Cleared!`;
-      levelCompleteDesc.textContent = `Proceed to Level ${state.levelIndex + 2}: ${LEVELS[state.levelIndex + 1].name}.`;
+      levelCompleteDesc.textContent = `Proceeding to Level ${state.levelIndex + 2}: ${LEVELS[state.levelIndex + 1].name}...`;
       setOverlay("levelComplete");
+      clearTimeout(state.autoAdvanceTimer);
+      state.autoAdvanceTimer = setTimeout(() => {
+        if (state.mode === "levelComplete") {
+          loadLevel(state.levelIndex + 1);
+          setOverlay("playing");
+        }
+      }, 1800);
     } else if (state.levelIndex === 1) {
     // Glowing Stone Bridge at the end of Level 2
     const bridgeX = portal.x - 95;
@@ -1323,84 +1298,25 @@ function draw() {
     ctx.fill();
   }
 
-  // Player: Small Forest Explorer carrying a glowing lantern
+  // Player: Glowing Point of Light (no character sprite)
   if (player.invulnTimer % 6 < 4) {
     const cx = player.x + player.w / 2;
-    const isMoving = Math.abs(player.vx) > 0.4;
-    const walkBob = isMoving && player.onGround ? Math.sin(state.time * 12) * 2.5 : 0;
+    const cy = player.y + player.h / 2;
+    const pulse = 0.85 + 0.15 * Math.sin(state.time * 5);
 
-    // Boots
-    ctx.fillStyle = "#451a03";
-    ctx.fillRect(player.x + 6, player.y + player.h - 8 + walkBob, 7, 8);
-    ctx.fillRect(player.x + player.w - 13, player.y + player.h - 8 - walkBob, 7, 8);
-
-    // Explorer Tunic / Cloak
-    ctx.fillStyle = "#059669";
+    const glow = ctx.createRadialGradient(cx, cy, 2, cx, cy, 28 * pulse);
+    glow.addColorStop(0, "rgba(254, 240, 138, 0.95)");
+    glow.addColorStop(0.4, "rgba(52, 211, 153, 0.45)");
+    glow.addColorStop(1, "rgba(52, 211, 153, 0)");
+    ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.roundRect(player.x + 4, player.y + 15, player.w - 8, player.h - 21, 5);
+    ctx.arc(cx, cy, 28 * pulse, 0, Math.PI * 2);
     ctx.fill();
 
-    // Satchel strap
-    ctx.strokeStyle = "#92400e";
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(player.x + 6, player.y + 17);
-    ctx.lineTo(player.x + player.w - 6, player.y + 32);
-    ctx.stroke();
-
-    // Face
-    ctx.fillStyle = "#fde68a";
-    ctx.beginPath();
-    ctx.arc(cx, player.y + 12, 8.5, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Explorer Hat
-    ctx.fillStyle = "#065f46";
-    ctx.beginPath();
-    ctx.arc(cx, player.y + 9, 10, Math.PI, 0);
-    ctx.fill();
-    ctx.fillRect(cx - 13, player.y + 8, 26, 3.5);
-
-    // Eyes
-    ctx.fillStyle = "#1e293b";
-    const eyeX = player.facing > 0 ? cx + 2 : cx - 6;
-    ctx.fillRect(eyeX, player.y + 10, 2.5, 3);
-
-    // Arm & Glowing Lantern
-    const handX = player.facing > 0 ? player.x + player.w + 4 : player.x - 4;
-    const handY = player.y + 24 + walkBob * 0.5;
-
-    ctx.strokeStyle = "#047857";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(cx + player.facing * 6, player.y + 20);
-    ctx.lineTo(handX, handY);
-    ctx.stroke();
-
-    // Lantern handle & housing
-    ctx.strokeStyle = "#78350f";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(handX, handY);
-    ctx.lineTo(handX, handY + 5);
-    ctx.stroke();
-
-    // Lantern radial glow
-    const lanternGlow = ctx.createRadialGradient(handX, handY + 9, 2, handX, handY + 9, 34);
-    lanternGlow.addColorStop(0, "rgba(254, 240, 138, 0.75)");
-    lanternGlow.addColorStop(0.45, "rgba(251, 191, 36, 0.28)");
-    lanternGlow.addColorStop(1, "rgba(251, 191, 36, 0)");
-    ctx.fillStyle = lanternGlow;
-    ctx.beginPath();
-    ctx.arc(handX, handY + 9, 34, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Lantern core
     ctx.fillStyle = "#fef08a";
-    ctx.fillRect(handX - 3.5, handY + 5, 7, 8);
-    ctx.strokeStyle = "#b45309";
-    ctx.lineWidth = 1.2;
-    ctx.strokeRect(handX - 3.5, handY + 5, 7, 8);
+    ctx.beginPath();
+    ctx.arc(cx, cy, 7 * pulse, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   // Particles
@@ -1459,6 +1375,7 @@ document.getElementById("startBtn").addEventListener("click", () => {
 });
 
 document.getElementById("nextLevelBtn").addEventListener("click", () => {
+  clearTimeout(state.autoAdvanceTimer);
   loadLevel(state.levelIndex + 1);
   setOverlay("playing");
 });
