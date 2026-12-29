@@ -72,8 +72,8 @@ body {
   aspect-ratio: 16 / 9;
   border-radius: 14px;
   overflow: hidden;
-  border: 2px solid var(--border-glow);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  border: 2px solid rgba(110, 231, 183, 0.42);
+  box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65), 0 0 32px rgba(52, 211, 153, 0.16);
   background: #050d0a;
 }
 

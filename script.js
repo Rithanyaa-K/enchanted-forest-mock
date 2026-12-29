@@ -161,6 +161,8 @@ const state = {
   sparks: [],
   particles: [],
   fireflies: [],
+  decorations: [],
+  magicalLights: [],
   time: 0
 };
 
@@ -183,14 +185,61 @@ const player = {
 };
 
 function initFireflies(color) {
-  state.fireflies = Array.from({ length: 35 }, () => ({
+  state.fireflies = Array.from({ length: 42 }, () => ({
     x: Math.random() * canvas.width,
-    y: Math.random() * (canvas.height - 80),
-    r: 1.5 + Math.random() * 2.5,
+    y: Math.random() * (canvas.height - 60),
+    r: 1.8 + Math.random() * 2.6,
     phase: Math.random() * Math.PI * 2,
-    speed: 0.3 + Math.random() * 0.6,
+    speed: 0.3 + Math.random() * 0.7,
     color
   }));
+
+  state.magicalLights = Array.from({ length: 8 }, (_, i) => ({
+    x: 90 + i * 125 + Math.random() * 40,
+    y: 60 + Math.random() * 170,
+    r: 28 + Math.random() * 34,
+    phase: Math.random() * Math.PI * 2,
+    color
+  }));
+}
+
+function initDecorations() {
+  state.decorations = [];
+  const flowerColors = ["#f472b6", "#38bdf8", "#facc15", "#c084fc", "#fb7185"];
+  const mushroomColors = ["#ec4899", "#22d3ee", "#f59e0b", "#a855f7"];
+
+  for (const p of state.platforms) {
+    if (p.moveX || p.moveY) continue;
+    for (let x = p.x + 18; x < p.x + p.w - 18; x += 26 + Math.random() * 24) {
+      const roll = Math.random();
+      if (roll < 0.45) {
+        state.decorations.push({
+          type: "flower",
+          x,
+          y: p.y,
+          color: flowerColors[Math.floor(Math.random() * flowerColors.length)],
+          h: 10 + Math.random() * 8,
+          phase: Math.random() * Math.PI * 2
+        });
+      } else if (roll < 0.72) {
+        state.decorations.push({
+          type: "mushroom",
+          x,
+          y: p.y,
+          color: mushroomColors[Math.floor(Math.random() * mushroomColors.length)],
+          size: 8 + Math.random() * 6
+        });
+      } else {
+        state.decorations.push({
+          type: "grass",
+          x,
+          y: p.y,
+          h: 8 + Math.random() * 7,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+  }
 }
 
 function loadLevel(index) {
@@ -235,6 +284,7 @@ function loadLevel(index) {
   }));
 
   initFireflies(lvl.fireflyColor);
+  initDecorations();
   updateHUD();
 }
 
@@ -483,33 +533,80 @@ function drawBackground(lvl) {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // Parallax silhouettes
-  ctx.fillStyle = lvl.treeColor;
-  for (let i = 0; i < 14; i++) {
-    const tx = ((i * 220 - state.cameraX * 0.35) % (canvas.width + 240)) - 120;
-    const th = 180 + (i % 3) * 60;
-    ctx.fillRect(tx, canvas.height - th, 36, th);
+  // Soft magical light beams from canopy
+  ctx.save();
+  for (let i = 0; i < 4; i++) {
+    const bx = ((i * 290 - state.cameraX * 0.12) % (canvas.width + 260)) - 80;
+    const beamGrad = ctx.createLinearGradient(bx, 0, bx + 90, canvas.height);
+    beamGrad.addColorStop(0, "rgba(255, 255, 220, 0.08)");
+    beamGrad.addColorStop(1, "rgba(255, 255, 220, 0)");
+    ctx.fillStyle = beamGrad;
     ctx.beginPath();
-    ctx.arc(tx + 18, canvas.height - th, 55 + (i % 2) * 18, 0, Math.PI * 2);
+    ctx.moveTo(bx, 0);
+    ctx.lineTo(bx + 70, 0);
+    ctx.lineTo(bx + 190, canvas.height);
+    ctx.lineTo(bx + 40, canvas.height);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // Magical glowing orbs in the sky
+  for (const orb of state.magicalLights) {
+    const pulse = 0.65 + 0.35 * Math.sin(state.time * 1.4 + orb.phase);
+    const ox = (orb.x - state.cameraX * 0.08 + canvas.width * 2) % canvas.width;
+    const rad = ctx.createRadialGradient(ox, orb.y, 2, ox, orb.y, orb.r * pulse);
+    rad.addColorStop(0, "rgba(255, 255, 255, 0.22)");
+    rad.addColorStop(0.45, orb.color + "33");
+    rad.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = rad;
+    ctx.beginPath();
+    ctx.arc(ox, orb.y, orb.r * pulse, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Ambient fireflies
-  for (const f of state.fireflies) {
-    const alpha = 0.35 + 0.55 * Math.sin(state.time * 2 + f.phase);
-    ctx.fillStyle = f.color;
-    ctx.globalAlpha = Math.max(0.1, alpha);
+  // Colourful parallax enchanted trees
+  const canopyPalettes = [
+    ["#10b981", "#34d399", "#2dd4bf"],
+    ["#6366f1", "#818cf8", "#c084fc"],
+    ["#f59e0b", "#fbbf24", "#fb7185"]
+  ];
+  const palette = canopyPalettes[state.levelIndex % canopyPalettes.length];
+
+  for (let i = 0; i < 14; i++) {
+    const tx = ((i * 210 - state.cameraX * 0.35) % (canvas.width + 260)) - 130;
+    const th = 170 + (i % 3) * 55;
+    // Trunk
+    ctx.fillStyle = lvl.treeColor;
+    ctx.fillRect(tx, canvas.height - th, 32, th);
+    // Layered colourful canopy
+    ctx.fillStyle = palette[i % palette.length] + "55";
     ctx.beginPath();
-    ctx.arc(
-      (f.x + Math.sin(state.time + f.phase) * 14 + canvas.width) % canvas.width,
-      f.y + Math.cos(state.time * 0.8 + f.phase) * 8,
-      f.r,
-      0,
-      Math.PI * 2
-    );
+    ctx.arc(tx + 16, canvas.height - th, 56 + (i % 2) * 16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = palette[(i + 1) % palette.length] + "44";
+    ctx.beginPath();
+    ctx.arc(tx - 10, canvas.height - th + 18, 38, 0, Math.PI * 2);
+    ctx.arc(tx + 42, canvas.height - th + 18, 38, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.globalAlpha = 1;
+
+  // Glowing fireflies with soft halos
+  for (const f of state.fireflies) {
+    const alpha = 0.4 + 0.6 * Math.sin(state.time * 2.2 + f.phase);
+    const fx = (f.x + Math.sin(state.time + f.phase) * 16 + canvas.width) % canvas.width;
+    const fy = f.y + Math.cos(state.time * 0.9 + f.phase) * 10;
+
+    ctx.save();
+    ctx.globalAlpha = Math.max(0.15, alpha);
+    ctx.shadowColor = f.color;
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = f.color;
+    ctx.beginPath();
+    ctx.arc(fx, fy, f.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
 }
 
 function draw() {
@@ -525,6 +622,57 @@ function draw() {
     ctx.fillRect(p.x, p.y, p.w, p.h);
     ctx.fillStyle = lvl.grassColor;
     ctx.fillRect(p.x, p.y, p.w, 6);
+  }
+
+  // Forest floor decorations (grass, flowers, glowing mushrooms)
+  for (const d of state.decorations) {
+    if (d.type === "grass") {
+      const sway = Math.sin(state.time * 2.5 + d.phase) * 2.5;
+      ctx.strokeStyle = lvl.grassColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(d.x, d.y);
+      ctx.lineTo(d.x - 3 + sway, d.y - d.h);
+      ctx.moveTo(d.x + 3, d.y);
+      ctx.lineTo(d.x + 5 + sway, d.y - d.h * 0.85);
+      ctx.stroke();
+    } else if (d.type === "flower") {
+      const sway = Math.sin(state.time * 2 + d.phase) * 2;
+      ctx.strokeStyle = "#34d399";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(d.x, d.y);
+      ctx.lineTo(d.x + sway, d.y - d.h);
+      ctx.stroke();
+
+      ctx.fillStyle = d.color;
+      ctx.beginPath();
+      ctx.arc(d.x + sway, d.y - d.h, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fef08a";
+      ctx.beginPath();
+      ctx.arc(d.x + sway, d.y - d.h, 2, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (d.type === "mushroom") {
+      // Stem
+      ctx.fillStyle = "#fef3c7";
+      ctx.fillRect(d.x - 2.5, d.y - d.size * 0.65, 5, d.size * 0.65);
+      // Glowing cap
+      ctx.save();
+      ctx.shadowColor = d.color;
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = d.color;
+      ctx.beginPath();
+      ctx.arc(d.x, d.y - d.size * 0.65, d.size * 0.7, Math.PI, 0);
+      ctx.fill();
+      ctx.restore();
+      // Spots
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(d.x - 2.5, d.y - d.size * 0.85, 1.3, 0, Math.PI * 2);
+      ctx.arc(d.x + 2.5, d.y - d.size * 0.8, 1.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   // Portal
