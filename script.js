@@ -164,6 +164,11 @@ const LEVELS = [
       { x: 2565, y: 120 },
       { x: 2640, y: 220 }
     ],
+    switches: [
+      { x: 2380, y: 260 },
+      { x: 2475, y: 260 },
+      { x: 2635, y: 260 }
+    ],
     enemies: [
       { x: 260, y: 430, minX: 160, maxX: 390, speed: 2.0, type: "guardian" },
       { x: 1120, y: 400, minX: 1010, maxX: 1330, speed: 2.4, type: "guardian" },
@@ -201,6 +206,7 @@ const state = {
   crystals: [],
   enemies: [],
   obstacles: [],
+  switches: [],
   sparks: [],
   particles: [],
   fireflies: [],
@@ -364,6 +370,11 @@ function loadLevel(index) {
     ...o,
     baseX: o.x,
     baseY: o.y
+  }));
+
+  state.switches = (lvl.switches || []).map((s) => ({
+    ...s,
+    activated: false
   }));
 
   initFireflies(lvl.fireflyColor);
@@ -592,6 +603,31 @@ function update() {
     }
   }
 
+  // Shrine Switches (Level 3 Puzzle)
+  for (const sw of state.switches) {
+    ctx.save();
+    ctx.fillStyle = "#44403c";
+    ctx.fillRect(sw.x - 10, sw.y - 6, 20, 6);
+
+    ctx.shadowColor = sw.activated ? "#34d399" : "#fbbf24";
+    ctx.shadowBlur = sw.activated ? 16 : 8;
+    ctx.fillStyle = sw.activated ? "#34d399" : "#f59e0b";
+    ctx.beginPath();
+    ctx.arc(sw.x, sw.y - 10, 7, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Show "Press E" prompt when player is nearby
+    const dist = Math.hypot(player.x + player.w / 2 - sw.x, player.y + player.h - sw.y);
+    if (!sw.activated && dist < 52) {
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#fef08a";
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Press E", sw.x, sw.y - 24);
+    }
+    ctx.restore();
+  }
+
   // Crystals collection
   for (const c of state.crystals) {
     if (c.collected) continue;
@@ -706,9 +742,10 @@ function update() {
     }
   }
 
-  // Portal check (unlocked when all crystals are collected)
+  // Portal check (unlocked when all crystals & switches are completed)
   const allCollected = state.crystals.every((c) => c.collected);
-  if (allCollected && rectOverlap(player, lvl.portal)) {
+  const allSwitchesActivated = state.switches.every((s) => s.activated);
+  if (allCollected && allSwitchesActivated && rectOverlap(player, lvl.portal)) {
     state.score += 300;
     updateHUD();
     playTone(880, 0.28, "sine", 0.09);
@@ -958,8 +995,10 @@ function draw() {
     ctx.restore();
   }
 
-  // Portal / Magical Wooden Gate (Level 1)
+  // Portal / Magical Wooden Gate (Level 1) / Stone Bridge (Level 2) / Ancient Shrine (Level 3)
   const allCollected = state.crystals.every((c) => c.collected);
+  const allSwitchesActivated = state.switches.every((s) => s.activated);
+  const shrineReady = allCollected && allSwitchesActivated;
   const portal = lvl.portal;
   ctx.save();
   if (state.levelIndex === 0) {
@@ -1074,7 +1113,7 @@ function draw() {
     ctx.closePath();
     ctx.fill();
 
-    if (allCollected) {
+    if (shrineReady) {
       ctx.shadowColor = "#fbbf24";
       ctx.shadowBlur = 20;
       ctx.fillStyle = "rgba(251, 191, 36, 0.45)";
@@ -1090,6 +1129,31 @@ function draw() {
     }
   }
   ctx.restore();
+
+  // Shrine Switches (Level 3 Puzzle)
+  for (const sw of state.switches) {
+    ctx.save();
+    ctx.fillStyle = "#44403c";
+    ctx.fillRect(sw.x - 10, sw.y - 6, 20, 6);
+
+    ctx.shadowColor = sw.activated ? "#34d399" : "#fbbf24";
+    ctx.shadowBlur = sw.activated ? 16 : 8;
+    ctx.fillStyle = sw.activated ? "#34d399" : "#f59e0b";
+    ctx.beginPath();
+    ctx.arc(sw.x, sw.y - 10, 7, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Show "Press E" prompt when player is nearby
+    const dist = Math.hypot(player.x + player.w / 2 - sw.x, player.y + player.h - sw.y);
+    if (!sw.activated && dist < 52) {
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#fef08a";
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Press E", sw.x, sw.y - 24);
+    }
+    ctx.restore();
+  }
 
   // Crystals
   for (const c of state.crystals) {
@@ -1255,6 +1319,20 @@ window.addEventListener("keydown", (e) => {
   }
   if (e.code === "KeyR" && state.mode === "playing") {
     loadLevel(state.levelIndex);
+  }
+  if (e.code === "KeyE" && state.mode === "playing") {
+    for (const sw of state.switches) {
+      if (sw.activated) continue;
+      const dist = Math.hypot(player.x + player.w / 2 - sw.x, player.y + player.h - sw.y);
+      if (dist < 52) {
+        sw.activated = true;
+        state.score += 100;
+        spawnParticles(sw.x, sw.y - 10, "#34d399", 14);
+        playTone(720, 0.18, "sine", 0.08);
+        updateHUD();
+        break;
+      }
+    }
   }
 });
 
