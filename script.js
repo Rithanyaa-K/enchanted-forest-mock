@@ -1,0 +1,660 @@
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+// HUD & Overlay Elements
+const levelDisplay = document.getElementById("levelDisplay");
+const healthDisplay = document.getElementById("healthDisplay");
+const crystalDisplay = document.getElementById("crystalDisplay");
+const scoreDisplay = document.getElementById("scoreDisplay");
+
+const startOverlay = document.getElementById("startOverlay");
+const levelOverlay = document.getElementById("levelOverlay");
+const gameOverOverlay = document.getElementById("gameOverOverlay");
+const victoryOverlay = document.getElementById("victoryOverlay");
+
+const levelCompleteTitle = document.getElementById("levelCompleteTitle");
+const levelCompleteDesc = document.getElementById("levelCompleteDesc");
+const victoryStats = document.getElementById("victoryStats");
+
+// Exactly 3 Playable Levels
+const LEVELS = [
+  {
+    name: "Whispering Glade",
+    worldWidth: 2200,
+    skyTop: "#081c15",
+    skyBottom: "#1b4332",
+    groundColor: "#1e3a2f",
+    grassColor: "#40916c",
+    treeColor: "#0f291e",
+    fireflyColor: "#a7f3d0",
+    spawn: { x: 80, y: 380 },
+    portal: { x: 2040, y: 350, w: 56, h: 90 },
+    platforms: [
+      { x: 0, y: 460, w: 620, h: 80 },
+      { x: 700, y: 460, w: 460, h: 80 },
+      { x: 1250, y: 460, w: 950, h: 80 },
+      { x: 260, y: 360, w: 150, h: 22 },
+      { x: 480, y: 290, w: 140, h: 22 },
+      { x: 780, y: 340, w: 160, h: 22 },
+      { x: 1020, y: 260, w: 150, h: 22 },
+      { x: 1360, y: 350, w: 160, h: 22 },
+      { x: 1620, y: 280, w: 160, h: 22 },
+      { x: 1860, y: 400, w: 120, h: 22 }
+    ],
+    crystals: [
+      { x: 325, y: 320 },
+      { x: 540, y: 250 },
+      { x: 1085, y: 220 },
+      { x: 1690, y: 240 }
+    ],
+    enemies: [
+      { x: 420, y: 430, minX: 280, maxX: 580, speed: 1.5, type: "slime" },
+      { x: 860, y: 430, minX: 720, maxX: 1120, speed: 1.8, type: "slime" },
+      { x: 1500, y: 430, minX: 1300, maxX: 1780, speed: 2.0, type: "slime" }
+    ]
+  },
+  {
+    name: "Moonlit Ruins",
+    worldWidth: 2500,
+    skyTop: "#0b1026",
+    skyBottom: "#1e2952",
+    groundColor: "#272744",
+    grassColor: "#6366f1",
+    treeColor: "#141833",
+    fireflyColor: "#93c5fd",
+    spawn: { x: 70, y: 380 },
+    portal: { x: 2350, y: 230, w: 56, h: 90 },
+    platforms: [
+      { x: 0, y: 460, w: 460, h: 80 },
+      { x: 560, y: 420, w: 140, h: 22, moveX: 90, speed: 1.6 },
+      { x: 860, y: 460, w: 420, h: 80 },
+      { x: 1380, y: 390, w: 140, h: 22, moveY: 70, speed: 1.4 },
+      { x: 1620, y: 460, w: 420, h: 80 },
+      { x: 2140, y: 320, w: 360, h: 220 },
+      { x: 220, y: 340, w: 140, h: 22 },
+      { x: 960, y: 320, w: 160, h: 22 },
+      { x: 1180, y: 240, w: 140, h: 22 },
+      { x: 1740, y: 330, w: 160, h: 22 },
+      { x: 1960, y: 260, w: 120, h: 22 }
+    ],
+    crystals: [
+      { x: 280, y: 300 },
+      { x: 630, y: 370 },
+      { x: 1240, y: 200 },
+      { x: 1810, y: 290 },
+      { x: 2010, y: 220 }
+    ],
+    enemies: [
+      { x: 280, y: 430, minX: 180, maxX: 430, speed: 1.8, type: "wisp" },
+      { x: 980, y: 430, minX: 880, maxX: 1240, speed: 2.2, type: "wisp" },
+      { x: 1760, y: 430, minX: 1640, maxX: 2000, speed: 2.3, type: "wisp" },
+      { x: 2220, y: 290, minX: 2150, maxX: 2320, speed: 1.7, type: "wisp" }
+    ]
+  },
+  {
+    name: "Heart of the Canopy",
+    worldWidth: 2700,
+    skyTop: "#1f1209",
+    skyBottom: "#4a2511",
+    groundColor: "#3b2314",
+    grassColor: "#f59e0b",
+    treeColor: "#26150b",
+    fireflyColor: "#fde68a",
+    spawn: { x: 70, y: 380 },
+    portal: { x: 2540, y: 170, w: 56, h: 90 },
+    platforms: [
+      { x: 0, y: 460, w: 420, h: 80 },
+      { x: 520, y: 390, w: 130, h: 22, moveY: 60, speed: 1.8 },
+      { x: 740, y: 330, w: 160, h: 22 },
+      { x: 990, y: 430, w: 380, h: 110 },
+      { x: 1120, y: 290, w: 140, h: 22 },
+      { x: 1460, y: 350, w: 140, h: 22, moveX: 110, speed: 2.0 },
+      { x: 1760, y: 430, w: 360, h: 110 },
+      { x: 1860, y: 290, w: 150, h: 22 },
+      { x: 2100, y: 230, w: 130, h: 22, moveY: 55, speed: 1.8 },
+      { x: 2340, y: 260, w: 360, h: 280 }
+    ],
+    crystals: [
+      { x: 580, y: 290 },
+      { x: 810, y: 290 },
+      { x: 1180, y: 250 },
+      { x: 1520, y: 300 },
+      { x: 1925, y: 250 },
+      { x: 2420, y: 220 }
+    ],
+    enemies: [
+      { x: 260, y: 430, minX: 160, maxX: 390, speed: 2.0, type: "guardian" },
+      { x: 1120, y: 400, minX: 1010, maxX: 1330, speed: 2.4, type: "guardian" },
+      { x: 1900, y: 400, minX: 1780, maxX: 2080, speed: 2.5, type: "guardian" },
+      { x: 2420, y: 230, minX: 2350, maxX: 2510, speed: 2.0, type: "guardian" }
+    ]
+  }
+];
+
+// Audio helper (Web Audio API)
+const audioCtx = window.AudioContext ? new AudioContext() : null;
+function playTone(freq, duration, type = "sine", volume = 0.08) {
+  if (!audioCtx) return;
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + duration);
+}
+
+// Game State
+const state = {
+  mode: "start", // start | playing | levelComplete | gameOver | victory
+  levelIndex: 0,
+  score: 0,
+  cameraX: 0,
+  keys: {},
+  platforms: [],
+  crystals: [],
+  enemies: [],
+  sparks: [],
+  particles: [],
+  fireflies: [],
+  time: 0
+};
+
+const player = {
+  x: 80,
+  y: 380,
+  w: 32,
+  h: 44,
+  vx: 0,
+  vy: 0,
+  speed: 4.5,
+  jumpForce: -12.5,
+  gravity: 0.58,
+  onGround: false,
+  facing: 1,
+  health: 3,
+  maxHealth: 3,
+  invulnTimer: 0,
+  sparkCooldown: 0
+};
+
+function initFireflies(color) {
+  state.fireflies = Array.from({ length: 35 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * (canvas.height - 80),
+    r: 1.5 + Math.random() * 2.5,
+    phase: Math.random() * Math.PI * 2,
+    speed: 0.3 + Math.random() * 0.6,
+    color
+  }));
+}
+
+function loadLevel(index) {
+  state.levelIndex = index;
+  const lvl = LEVELS[index];
+
+  player.x = lvl.spawn.x;
+  player.y = lvl.spawn.y;
+  player.vx = 0;
+  player.vy = 0;
+  player.onGround = false;
+  player.health = player.maxHealth;
+  player.invulnTimer = 0;
+  player.sparkCooldown = 0;
+
+  state.cameraX = 0;
+  state.sparks = [];
+  state.particles = [];
+
+  state.platforms = lvl.platforms.map((p) => ({
+    ...p,
+    baseX: p.x,
+    baseY: p.y,
+    dx: 0,
+    dy: 0
+  }));
+
+  state.crystals = lvl.crystals.map((c) => ({
+    x: c.x,
+    y: c.y,
+    r: 12,
+    collected: false,
+    bobOffset: Math.random() * Math.PI * 2
+  }));
+
+  state.enemies = lvl.enemies.map((e) => ({
+    ...e,
+    w: 34,
+    h: 30,
+    dir: 1,
+    alive: true
+  }));
+
+  initFireflies(lvl.fireflyColor);
+  updateHUD();
+}
+
+function updateHUD() {
+  const lvl = LEVELS[state.levelIndex];
+  const collected = state.crystals.filter((c) => c.collected).length;
+  levelDisplay.textContent = `Level ${state.levelIndex + 1} / ${LEVELS.length}: ${lvl.name}`;
+  healthDisplay.textContent = "❤️".repeat(Math.max(0, player.health)) + "🖤".repeat(Math.max(0, player.maxHealth - player.health));
+  crystalDisplay.textContent = `💎 ${collected} / ${state.crystals.length}`;
+  scoreDisplay.textContent = `✨ ${state.score}`;
+}
+
+function spawnParticles(x, y, color, count = 10) {
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 1 + Math.random() * 3.5;
+    state.particles.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 24 + Math.random() * 16,
+      maxLife: 40,
+      color,
+      size: 2 + Math.random() * 3
+    });
+  }
+}
+
+function setOverlay(mode) {
+  state.mode = mode;
+  startOverlay.classList.toggle("active", mode === "start");
+  levelOverlay.classList.toggle("active", mode === "levelComplete");
+  gameOverOverlay.classList.toggle("active", mode === "gameOver");
+  victoryOverlay.classList.toggle("active", mode === "victory");
+}
+
+function castSpark() {
+  if (player.sparkCooldown > 0) return;
+  player.sparkCooldown = 22;
+  state.sparks.push({
+    x: player.x + (player.facing > 0 ? player.w : 0),
+    y: player.y + player.h * 0.45,
+    vx: player.facing * 9,
+    r: 6,
+    life: 55
+  });
+  playTone(660, 0.12, "triangle", 0.06);
+}
+
+function damagePlayer() {
+  if (player.invulnTimer > 0) return;
+  player.health -= 1;
+  player.invulnTimer = 70;
+  player.vy = -8;
+  spawnParticles(player.x + player.w / 2, player.y + player.h / 2, "#f87171", 14);
+  playTone(180, 0.22, "sawtooth", 0.09);
+  updateHUD();
+
+  if (player.health <= 0) {
+    setOverlay("gameOver");
+  }
+}
+
+function rectOverlap(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+function update() {
+  state.time += 0.03;
+  if (state.mode !== "playing") return;
+
+  const lvl = LEVELS[state.levelIndex];
+
+  // Moving platforms
+  for (const p of state.platforms) {
+    const prevX = p.x;
+    const prevY = p.y;
+    if (p.moveX) {
+      p.x = p.baseX + Math.sin(state.time * p.speed) * p.moveX;
+    }
+    if (p.moveY) {
+      p.y = p.baseY + Math.sin(state.time * p.speed) * p.moveY;
+    }
+    p.dx = p.x - prevX;
+    p.dy = p.y - prevY;
+  }
+
+  // Player horizontal movement
+  const moveLeft = state.keys["ArrowLeft"] || state.keys["KeyA"];
+  const moveRight = state.keys["ArrowRight"] || state.keys["KeyD"];
+  if (moveLeft && !moveRight) {
+    player.vx = -player.speed;
+    player.facing = -1;
+  } else if (moveRight && !moveLeft) {
+    player.vx = player.speed;
+    player.facing = 1;
+  } else {
+    player.vx *= 0.78;
+    if (Math.abs(player.vx) < 0.2) player.vx = 0;
+  }
+
+  // Jump
+  const jumpPressed = state.keys["ArrowUp"] || state.keys["KeyW"] || state.keys["Space"];
+  if (jumpPressed && player.onGround) {
+    player.vy = player.jumpForce;
+    player.onGround = false;
+    spawnParticles(player.x + player.w / 2, player.y + player.h, "#a7f3d0", 6);
+    playTone(420, 0.14, "sine", 0.07);
+  }
+
+  if (state.keys["KeyF"]) {
+    castSpark();
+  }
+
+  if (player.invulnTimer > 0) player.invulnTimer--;
+  if (player.sparkCooldown > 0) player.sparkCooldown--;
+
+  // Apply gravity & move
+  player.vy = Math.min(player.vy + player.gravity, 14);
+  player.x += player.vx;
+  player.x = Math.max(0, Math.min(lvl.worldWidth - player.w, player.x));
+
+  const prevBottom = player.y + player.h;
+  player.y += player.vy;
+  player.onGround = false;
+
+  // Platform collisions (top landing)
+  for (const p of state.platforms) {
+    const withinX = player.x + player.w > p.x + 4 && player.x < p.x + p.w - 4;
+    if (withinX && player.vy >= 0 && prevBottom <= p.y + 10 && player.y + player.h >= p.y) {
+      player.y = p.y - player.h;
+      player.vy = 0;
+      player.onGround = true;
+      player.x += p.dx;
+    }
+  }
+
+  // Pitfall check
+  if (player.y > canvas.height + 60) {
+    player.health = 0;
+    updateHUD();
+    playTone(150, 0.3, "sawtooth", 0.09);
+    setOverlay("gameOver");
+    return;
+  }
+
+  // Sparks update
+  for (let i = state.sparks.length - 1; i >= 0; i--) {
+    const s = state.sparks[i];
+    s.x += s.vx;
+    s.life--;
+    let hit = false;
+    for (const e of state.enemies) {
+      if (!e.alive) continue;
+      if (s.x > e.x && s.x < e.x + e.w && s.y > e.y && s.y < e.y + e.h) {
+        e.alive = false;
+        hit = true;
+        state.score += 100;
+        spawnParticles(e.x + e.w / 2, e.y + e.h / 2, "#fde047", 14);
+        playTone(520, 0.16, "triangle", 0.08);
+        updateHUD();
+        break;
+      }
+    }
+    if (hit || s.life <= 0) {
+      state.sparks.splice(i, 1);
+    }
+  }
+
+  // Crystals collection
+  for (const c of state.crystals) {
+    if (c.collected) continue;
+    const dx = player.x + player.w / 2 - c.x;
+    const dy = player.y + player.h / 2 - c.y;
+    if (Math.hypot(dx, dy) < c.r + 20) {
+      c.collected = true;
+      state.score += 150;
+      spawnParticles(c.x, c.y, "#67e8f9", 12);
+      playTone(780, 0.16, "sine", 0.08);
+      updateHUD();
+    }
+  }
+
+  // Enemies update
+  for (const e of state.enemies) {
+    if (!e.alive) continue;
+    e.x += e.speed * e.dir;
+    if (e.x <= e.minX) {
+      e.x = e.minX;
+      e.dir = 1;
+    } else if (e.x + e.w >= e.maxX) {
+      e.x = e.maxX - e.w;
+      e.dir = -1;
+    }
+
+    if (rectOverlap(player, e)) {
+      // Stomp check
+      if (player.vy > 0 && player.y + player.h - player.vy <= e.y + 12) {
+        e.alive = false;
+        player.vy = -9.5;
+        state.score += 100;
+        spawnParticles(e.x + e.w / 2, e.y + e.h / 2, "#a7f3d0", 14);
+        playTone(520, 0.14, "triangle", 0.08);
+        updateHUD();
+      } else {
+        damagePlayer();
+      }
+    }
+  }
+
+  // Portal check (unlocked when all crystals are collected)
+  const allCollected = state.crystals.every((c) => c.collected);
+  if (allCollected && rectOverlap(player, lvl.portal)) {
+    state.score += 300;
+    updateHUD();
+    playTone(880, 0.28, "sine", 0.09);
+    if (state.levelIndex < LEVELS.length - 1) {
+      levelCompleteTitle.textContent = `${lvl.name} Cleared!`;
+      levelCompleteDesc.textContent = `Proceed to Level ${state.levelIndex + 2}: ${LEVELS[state.levelIndex + 1].name}.`;
+      setOverlay("levelComplete");
+    } else {
+      victoryStats.textContent = `You conquered all 3 realms with a final score of ${state.score}!`;
+      setOverlay("victory");
+    }
+  }
+
+  // Particles update
+  for (let i = state.particles.length - 1; i >= 0; i--) {
+    const pt = state.particles[i];
+    pt.x += pt.vx;
+    pt.y += pt.vy;
+    pt.life--;
+    if (pt.life <= 0) state.particles.splice(i, 1);
+  }
+
+  // Smooth camera follow
+  const targetCam = Math.max(0, Math.min(lvl.worldWidth - canvas.width, player.x - canvas.width * 0.35));
+  state.cameraX += (targetCam - state.cameraX) * 0.12;
+}
+
+function drawBackground(lvl) {
+  const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  grad.addColorStop(0, lvl.skyTop);
+  grad.addColorStop(1, lvl.skyBottom);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Parallax silhouettes
+  ctx.fillStyle = lvl.treeColor;
+  for (let i = 0; i < 14; i++) {
+    const tx = ((i * 220 - state.cameraX * 0.35) % (canvas.width + 240)) - 120;
+    const th = 180 + (i % 3) * 60;
+    ctx.fillRect(tx, canvas.height - th, 36, th);
+    ctx.beginPath();
+    ctx.arc(tx + 18, canvas.height - th, 55 + (i % 2) * 18, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Ambient fireflies
+  for (const f of state.fireflies) {
+    const alpha = 0.35 + 0.55 * Math.sin(state.time * 2 + f.phase);
+    ctx.fillStyle = f.color;
+    ctx.globalAlpha = Math.max(0.1, alpha);
+    ctx.beginPath();
+    ctx.arc(
+      (f.x + Math.sin(state.time + f.phase) * 14 + canvas.width) % canvas.width,
+      f.y + Math.cos(state.time * 0.8 + f.phase) * 8,
+      f.r,
+      0,
+      Math.PI * 2
+    );
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function draw() {
+  const lvl = LEVELS[state.levelIndex];
+  drawBackground(lvl);
+
+  ctx.save();
+  ctx.translate(-state.cameraX, 0);
+
+  // Platforms
+  for (const p of state.platforms) {
+    ctx.fillStyle = lvl.groundColor;
+    ctx.fillRect(p.x, p.y, p.w, p.h);
+    ctx.fillStyle = lvl.grassColor;
+    ctx.fillRect(p.x, p.y, p.w, 6);
+  }
+
+  // Portal
+  const allCollected = state.crystals.every((c) => c.collected);
+  const portal = lvl.portal;
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(portal.x + portal.w / 2, portal.y + portal.h / 2, portal.w / 2, portal.h / 2, 0, 0, Math.PI * 2);
+  ctx.fillStyle = allCollected ? "rgba(52, 211, 153, 0.35)" : "rgba(148, 163, 184, 0.18)";
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = allCollected ? "#34d399" : "#64748b";
+  ctx.stroke();
+  ctx.restore();
+
+  // Crystals
+  for (const c of state.crystals) {
+    if (c.collected) continue;
+    const cy = c.y + Math.sin(state.time * 3 + c.bobOffset) * 5;
+    ctx.save();
+    ctx.translate(c.x, cy);
+    ctx.fillStyle = "#38bdf8";
+    ctx.beginPath();
+    ctx.moveTo(0, -13);
+    ctx.lineTo(10, 0);
+    ctx.lineTo(0, 13);
+    ctx.lineTo(-10, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#e0f2fe";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Enemies
+  for (const e of state.enemies) {
+    if (!e.alive) continue;
+    ctx.fillStyle = e.type === "slime" ? "#a855f7" : e.type === "wisp" ? "#60a5fa" : "#ef4444";
+    ctx.beginPath();
+    ctx.roundRect(e.x, e.y, e.w, e.h, 8);
+    ctx.fill();
+    // Eyes
+    ctx.fillStyle = "#ffffff";
+    const eyeOffset = e.dir > 0 ? 18 : 6;
+    ctx.fillRect(e.x + eyeOffset, e.y + 8, 5, 5);
+    ctx.fillRect(e.x + eyeOffset + 7, e.y + 8, 5, 5);
+  }
+
+  // Sparks
+  for (const s of state.sparks) {
+    ctx.fillStyle = "#fde047";
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Player
+  if (player.invulnTimer % 6 < 4) {
+    ctx.fillStyle = "#10b981"; // Cloak
+    ctx.beginPath();
+    ctx.roundRect(player.x, player.y + 12, player.w, player.h - 12, 6);
+    ctx.fill();
+    // Hood / Head
+    ctx.fillStyle = "#047857";
+    ctx.beginPath();
+    ctx.arc(player.x + player.w / 2, player.y + 12, 12, 0, Math.PI * 2);
+    ctx.fill();
+    // Glowing eyes
+    ctx.fillStyle = "#fef08a";
+    const px = player.facing > 0 ? player.x + 18 : player.x + 8;
+    ctx.fillRect(px, player.y + 10, 4, 4);
+  }
+
+  // Particles
+  for (const pt of state.particles) {
+    ctx.globalAlpha = pt.life / pt.maxLife;
+    ctx.fillStyle = pt.color;
+    ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+  }
+  ctx.globalAlpha = 1;
+
+  ctx.restore();
+}
+
+function gameLoop() {
+  update();
+  draw();
+  requestAnimationFrame(gameLoop);
+}
+
+// Input Listeners
+window.addEventListener("keydown", (e) => {
+  state.keys[e.code] = true;
+  if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) {
+    e.preventDefault();
+  }
+  if (e.code === "KeyR" && state.mode === "playing") {
+    loadLevel(state.levelIndex);
+  }
+});
+
+window.addEventListener("keyup", (e) => {
+  state.keys[e.code] = false;
+});
+
+// UI Buttons
+document.getElementById("startBtn").addEventListener("click", () => {
+  state.score = 0;
+  loadLevel(0);
+  setOverlay("playing");
+});
+
+document.getElementById("nextLevelBtn").addEventListener("click", () => {
+  loadLevel(state.levelIndex + 1);
+  setOverlay("playing");
+});
+
+document.getElementById("retryBtn").addEventListener("click", () => {
+  loadLevel(state.levelIndex);
+  setOverlay("playing");
+});
+
+document.getElementById("playAgainBtn").addEventListener("click", () => {
+  state.score = 0;
+  loadLevel(0);
+  setOverlay("playing");
+});
+
+// Initialize Level 1 in background and start loop
+loadLevel(0);
+setOverlay("start");
+gameLoop();
