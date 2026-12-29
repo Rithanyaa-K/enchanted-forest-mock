@@ -135,7 +135,7 @@ const LEVELS = [
     ]
   },
   {
-    name: "Heart of the Canopy",
+    name: "Hidden Shrine Awakening",
     worldWidth: 2700,
     skyTop: "#1f1209",
     skyBottom: "#4a2511",
@@ -894,6 +894,19 @@ function draw() {
       ctx.beginPath();
       ctx.arc(d.x + sway, d.y - d.h, 2, 0, Math.PI * 2);
       ctx.fill();
+    } else if (d.type === "stone") {
+      ctx.save();
+      ctx.shadowColor = "#fbbf24";
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = "#57534e";
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.size * 0.6, Math.PI, 0);
+      ctx.fill();
+      ctx.fillStyle = "#fde68a";
+      ctx.beginPath();
+      ctx.arc(d.x, d.y - d.size * 0.25, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     } else if (d.type === "mushroom") {
       // Stem
       ctx.fillStyle = "#fef3c7";
@@ -1048,13 +1061,34 @@ function draw() {
       ctx.strokeRect(bridgeX, bridgeY, bridgeW, 14);
     }
   } else {
+    // Ancient Shrine at the end of Level 3
+    ctx.fillStyle = "#44403c";
+    ctx.fillRect(portal.x - 8, portal.y + 10, 12, portal.h - 10);
+    ctx.fillRect(portal.x + portal.w - 4, portal.y + 10, 12, portal.h - 10);
+
+    // Shrine roof / pediment
+    ctx.fillStyle = "#57534e";
     ctx.beginPath();
-    ctx.ellipse(portal.x + portal.w / 2, portal.y + portal.h / 2, portal.w / 2, portal.h / 2, 0, 0, Math.PI * 2);
-    ctx.fillStyle = allCollected ? "rgba(52, 211, 153, 0.35)" : "rgba(148, 163, 184, 0.18)";
+    ctx.moveTo(portal.x - 16, portal.y + 12);
+    ctx.lineTo(portal.x + portal.w / 2, portal.y - 16);
+    ctx.lineTo(portal.x + portal.w + 16, portal.y + 12);
+    ctx.closePath();
     ctx.fill();
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = allCollected ? "#34d399" : "#64748b";
-    ctx.stroke();
+
+    if (allCollected) {
+      ctx.shadowColor = "#fbbf24";
+      ctx.shadowBlur = 20;
+      ctx.fillStyle = "rgba(251, 191, 36, 0.45)";
+      ctx.beginPath();
+      ctx.roundRect(portal.x + 6, portal.y + 14, portal.w - 12, portal.h - 14, [14, 14, 0, 0]);
+      ctx.fill();
+      ctx.strokeStyle = "#fde68a";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = "rgba(120, 113, 108, 0.25)";
+      ctx.fillRect(portal.x + 6, portal.y + 14, portal.w - 12, portal.h - 14);
+    }
   }
   ctx.restore();
 
