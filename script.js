@@ -22,161 +22,122 @@ const LEVELS = [
   {
     name: "Magical Light Trail",
     timeLimit: 90,
-    worldWidth: 2100,
+    worldWidth: 960,
     skyTop: "#081c15",
     skyBottom: "#1b4332",
     groundColor: "#1e3a2f",
     grassColor: "#40916c",
     treeColor: "#0f291e",
     fireflyColor: "#a7f3d0",
-    spawn: { x: 80, y: 380 },
-    portal: { x: 1960, y: 350, w: 56, h: 90 },
+    spawn: { x: 50, y: 400 },
+    portal: { x: 865, y: 370, w: 56, h: 90 },
     platforms: [
-      { x: 0, y: 460, w: 720, h: 80 },
-      { x: 780, y: 460, w: 540, h: 80 },
-      { x: 1380, y: 460, w: 720, h: 80 },
-      { x: 260, y: 380, w: 180, h: 22 },
-      { x: 500, y: 330, w: 160, h: 22 },
-      { x: 900, y: 370, w: 180, h: 22 },
-      { x: 1140, y: 310, w: 160, h: 22 },
-      { x: 1500, y: 370, w: 180, h: 22 },
-      { x: 1740, y: 410, w: 140, h: 22 }
+      { x: 0, y: 460, w: 960, h: 80 },
+      { x: 180, y: 360, w: 150, h: 22 },
+      { x: 410, y: 280, w: 160, h: 22 },
+      { x: 640, y: 360, w: 150, h: 22 }
     ],
     crystals: [
-      { x: 580, y: 290 },
-      { x: 1220, y: 270 },
-      { x: 1590, y: 330 }
+      { x: 255, y: 315 },
+      { x: 490, y: 235 },
+      { x: 715, y: 315 }
     ],
     trail: [
-      { x: 140, y: 430 },
-      { x: 220, y: 410 },
-      { x: 350, y: 350 },
-      { x: 460, y: 340 },
-      { x: 580, y: 300 },
-      { x: 750, y: 420 },
-      { x: 860, y: 410 },
-      { x: 990, y: 340 },
-      { x: 1220, y: 280 },
-      { x: 1350, y: 420 },
-      { x: 1470, y: 400 },
-      { x: 1590, y: 340 },
-      { x: 1780, y: 380 },
-      { x: 1920, y: 400 }
+      { x: 90, y: 420 },
+      { x: 255, y: 325 },
+      { x: 490, y: 245 },
+      { x: 715, y: 325 },
+      { x: 860, y: 410 }
     ],
     enemies: []
   },
   {
     name: "Forest of Moving Shadows",
     timeLimit: 120,
-    worldWidth: 2500,
+    worldWidth: 960,
     skyTop: "#0d0824",
     skyBottom: "#24164d",
     groundColor: "#1f1b3a",
     grassColor: "#818cf8",
     treeColor: "#120d2b",
     fireflyColor: "#c084fc",
-    spawn: { x: 70, y: 380 },
-    portal: { x: 2350, y: 230, w: 56, h: 90 },
+    spawn: { x: 50, y: 400 },
+    portal: { x: 865, y: 370, w: 56, h: 90 },
     platforms: [
-      { x: 0, y: 460, w: 460, h: 80 },
-      { x: 560, y: 420, w: 140, h: 22, moveX: 90, speed: 1.6 },
-      { x: 860, y: 460, w: 420, h: 80 },
-      { x: 1380, y: 390, w: 140, h: 22, moveY: 70, speed: 1.4 },
-      { x: 1620, y: 460, w: 420, h: 80 },
-      { x: 2140, y: 320, w: 360, h: 220 },
-      { x: 220, y: 340, w: 140, h: 22 },
-      { x: 960, y: 320, w: 160, h: 22 },
-      { x: 1180, y: 240, w: 140, h: 22 },
-      { x: 1740, y: 330, w: 160, h: 22 },
-      { x: 1960, y: 260, w: 120, h: 22 }
+      { x: 0, y: 460, w: 960, h: 80 },
+      { x: 170, y: 350, w: 140, h: 22, moveX: 40, speed: 1.4 },
+      { x: 410, y: 260, w: 150, h: 22, moveY: 35, speed: 1.3 },
+      { x: 650, y: 340, w: 140, h: 22 }
     ],
     crystals: [
-      { x: 280, y: 300 },
-      { x: 630, y: 370 },
-      { x: 1240, y: 200 },
-      { x: 2010, y: 220 }
+      { x: 140, y: 260 },
+      { x: 350, y: 170 },
+      { x: 580, y: 190 },
+      { x: 720, y: 295 }
     ],
     enemies: [
-      { x: 280, y: 430, minX: 180, maxX: 430, speed: 0.9, type: "wisp" },
-      { x: 980, y: 430, minX: 880, maxX: 1240, speed: 1.1, type: "wisp" },
-      { x: 1760, y: 430, minX: 1640, maxX: 2000, speed: 1.2, type: "wisp" },
-      { x: 2220, y: 290, minX: 2150, maxX: 2320, speed: 0.95, type: "wisp" }
+      { x: 220, y: 430, minX: 130, maxX: 460, speed: 2.1, type: "wisp" },
+      { x: 540, y: 430, minX: 420, maxX: 790, speed: 2.4, type: "wisp" },
+      { x: 380, y: 310, minX: 280, maxX: 620, speed: 2.0, type: "wisp" }
     ],
     obstacles: [
-      { x: 500, y: 360, w: 26, h: 26, moveY: 45, speed: 1.2 },
-      { x: 1090, y: 270, w: 26, h: 26, moveX: 55, speed: 1.1 },
-      { x: 1540, y: 340, w: 26, h: 26, moveY: 50, speed: 1.3 },
-      { x: 2060, y: 260, w: 26, h: 26, moveY: 40, speed: 1.1 }
+      { x: 220, y: 270, w: 28, h: 28, orbitRadius: 75, speed: 2.2, phase: 0 },
+      { x: 400, y: 220, w: 28, h: 28, orbitRadius: 85, speed: -2.4, phase: 1.5 },
+      { x: 560, y: 260, w: 28, h: 28, orbitRadius: 80, speed: 2.5, phase: 3.1 },
+      { x: 710, y: 230, w: 28, h: 28, orbitRadius: 75, speed: -2.3, phase: 4.5 },
+      { x: 480, y: 340, w: 28, h: 28, orbitRadius: 65, speed: 2.6, phase: 2.2 }
     ],
     trails: [
       [
-        { x: 120, y: 420 },
-        { x: 280, y: 300 },
-        { x: 460, y: 380 },
-        { x: 630, y: 370 },
-        { x: 880, y: 410 },
-        { x: 1040, y: 280 },
-        { x: 1240, y: 200 },
-        { x: 1450, y: 350 },
-        { x: 1680, y: 410 },
-        { x: 1810, y: 290 },
-        { x: 2010, y: 220 },
-        { x: 2250, y: 270 }
+        { x: 80, y: 420 },
+        { x: 140, y: 260 },
+        { x: 350, y: 170 },
+        { x: 580, y: 190 },
+        { x: 720, y: 295 },
+        { x: 860, y: 410 }
       ],
       [
-        { x: 120, y: 420 },
-        { x: 340, y: 410 },
-        { x: 630, y: 370 },
-        { x: 960, y: 300 },
-        { x: 1240, y: 200 },
-        { x: 1420, y: 290 },
-        { x: 1740, y: 310 },
-        { x: 2010, y: 220 },
-        { x: 2250, y: 270 }
+        { x: 80, y: 420 },
+        { x: 260, y: 380 },
+        { x: 485, y: 250 },
+        { x: 720, y: 295 },
+        { x: 860, y: 410 }
       ]
     ]
   },
   {
     name: "Hidden Shrine Awakening",
     timeLimit: 150,
-    worldWidth: 2700,
+    worldWidth: 960,
     skyTop: "#1f1209",
     skyBottom: "#4a2511",
     groundColor: "#3b2314",
     grassColor: "#f59e0b",
     treeColor: "#26150b",
     fireflyColor: "#fde68a",
-    spawn: { x: 70, y: 380 },
-    portal: { x: 2540, y: 170, w: 56, h: 90 },
+    spawn: { x: 50, y: 400 },
+    portal: { x: 855, y: 370, w: 56, h: 90 },
     platforms: [
-      { x: 0, y: 460, w: 420, h: 80 },
-      { x: 520, y: 390, w: 130, h: 22, moveY: 60, speed: 1.8 },
-      { x: 740, y: 330, w: 160, h: 22 },
-      { x: 990, y: 430, w: 380, h: 110 },
-      { x: 1120, y: 290, w: 140, h: 22 },
-      { x: 1460, y: 350, w: 140, h: 22, moveX: 110, speed: 2.0 },
-      { x: 1760, y: 430, w: 360, h: 110 },
-      { x: 1860, y: 290, w: 150, h: 22 },
-      { x: 2100, y: 230, w: 130, h: 22, moveY: 55, speed: 1.8 },
-      { x: 2340, y: 260, w: 360, h: 280 }
+      { x: 0, y: 460, w: 960, h: 80 },
+      { x: 160, y: 350, w: 140, h: 22 },
+      { x: 390, y: 250, w: 160, h: 22 },
+      { x: 630, y: 340, w: 140, h: 22 }
     ],
     crystals: [
-      { x: 1925, y: 250 },
-      { x: 2160, y: 185 },
-      { x: 2400, y: 220 },
-      { x: 2565, y: 120 },
-      { x: 2640, y: 220 }
+      { x: 230, y: 305 },
+      { x: 470, y: 205 },
+      { x: 700, y: 295 },
+      { x: 800, y: 210 },
+      { x: 883, y: 310 }
     ],
     switches: [
-      { x: 2380, y: 260 },
-      { x: 2475, y: 260 },
-      { x: 2635, y: 260 }
+      { x: 650, y: 460 },
+      { x: 730, y: 460 },
+      { x: 810, y: 460 }
     ],
     enemies: [
-      { x: 260, y: 430, minX: 160, maxX: 390, speed: 2.0, type: "guardian" },
-      { x: 1120, y: 400, minX: 1010, maxX: 1330, speed: 2.4, type: "guardian" },
-      { x: 1900, y: 400, minX: 1780, maxX: 2080, speed: 2.5, type: "guardian" },
-      { x: 2420, y: 230, minX: 2350, maxX: 2510, speed: 2.0, type: "guardian" }
+      { x: 240, y: 430, minX: 140, maxX: 430, speed: 1.2, type: "guardian" },
+      { x: 480, y: 430, minX: 380, maxX: 610, speed: 1.3, type: "guardian" }
     ]
   }
 ];
@@ -356,6 +317,7 @@ function initDecorations() {
 }
 
 function loadLevel(index) {
+  clearTimeout(state.autoAdvanceTimer);
   state.levelIndex = index;
   const lvl = LEVELS[index];
 
@@ -631,16 +593,6 @@ function update() {
     ctx.beginPath();
     ctx.arc(sw.x, sw.y - 10, 7, 0, Math.PI * 2);
     ctx.fill();
-
-    // Show "Press E" prompt when player is nearby
-    const dist = Math.hypot(player.x + player.w / 2 - sw.x, player.y + player.h - sw.y);
-    if (!sw.activated && dist < 52) {
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = "#fef08a";
-      ctx.font = "bold 12px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("Press E", sw.x, sw.y - 24);
-    }
     ctx.restore();
   }
 
@@ -747,11 +699,17 @@ function update() {
 
   // Moving obstacles update & collision
   for (const o of state.obstacles) {
-    if (o.moveX) {
-      o.x = o.baseX + Math.sin(state.time * o.speed) * o.moveX;
-    }
-    if (o.moveY) {
-      o.y = o.baseY + Math.sin(state.time * o.speed) * o.moveY;
+    if (o.orbitRadius) {
+      const angle = state.time * o.speed + (o.phase || 0);
+      o.x = o.baseX + Math.cos(angle) * o.orbitRadius;
+      o.y = o.baseY + Math.sin(angle) * o.orbitRadius;
+    } else {
+      if (o.moveX) {
+        o.x = o.baseX + Math.sin(state.time * o.speed) * o.moveX;
+      }
+      if (o.moveY) {
+        o.y = o.baseY + Math.sin(state.time * o.speed) * o.moveY;
+      }
     }
     if (rectOverlapFair(player, o, 6)) {
       damagePlayer();
@@ -1226,16 +1184,6 @@ function draw() {
     ctx.beginPath();
     ctx.arc(sw.x, sw.y - 10, 7, 0, Math.PI * 2);
     ctx.fill();
-
-    // Show "Press E" prompt when player is nearby
-    const dist = Math.hypot(player.x + player.w / 2 - sw.x, player.y + player.h - sw.y);
-    if (!sw.activated && dist < 52) {
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = "#fef08a";
-      ctx.font = "bold 12px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("Press E", sw.x, sw.y - 24);
-    }
     ctx.restore();
   }
 
