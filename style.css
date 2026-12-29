@@ -66,6 +66,21 @@ body {
   font-weight: 600;
 }
 
+.hud-btn {
+  background: rgba(52, 211, 153, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  color: var(--text-main);
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hud-btn:hover {
+  background: rgba(52, 211, 153, 0.28);
+}
+
 .canvas-wrapper {
   position: relative;
   width: 100%;

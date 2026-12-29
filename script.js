@@ -195,6 +195,32 @@ function playTone(freq, duration, type = "sine", volume = 0.08) {
   osc.stop(audioCtx.currentTime + duration);
 }
 
+// Lightweight optional ambient forest music (Web Audio API)
+let musicEnabled = false;
+let musicInterval = null;
+const forestNotes = [261.63, 329.63, 392.0, 493.88, 392.0, 329.63];
+let noteIndex = 0;
+
+function toggleMusic() {
+  musicEnabled = !musicEnabled;
+  const btn = document.getElementById("musicBtn");
+  btn.textContent = musicEnabled ? "🔊 Music" : "🔇 Music";
+  if (musicEnabled) {
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    musicInterval = setInterval(() => {
+      if (state.mode === "playing") {
+        playTone(forestNotes[noteIndex % forestNotes.length], 0.65, "sine", 0.03);
+        noteIndex++;
+      }
+    }, 750);
+  } else if (musicInterval) {
+    clearInterval(musicInterval);
+    musicInterval = null;
+  }
+}
+
+document.getElementById("musicBtn").addEventListener("click", toggleMusic);
+
 // Game State
 const state = {
   mode: "start", // start | playing | levelComplete | gameOver | victory
